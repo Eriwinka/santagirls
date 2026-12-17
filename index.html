@@ -56,7 +56,6 @@
   </script>
 
   <style>
-    /* Плавная прокрутка и предотвращение горизонтального скролла */
     html, body {
       overflow-x: hidden;
       scroll-behavior: smooth;
@@ -64,7 +63,6 @@
       color: #22211F;
     }
 
-    /* Тонкий фоновый градиент с тёплым зимним свечением */
     .winter-bg {
       background-image:
         radial-gradient(circle at 12% 8%, rgba(198, 146, 58, 0.12), transparent 36%),
@@ -72,7 +70,6 @@
         radial-gradient(circle at 50% 92%, rgba(184, 59, 72, 0.06), transparent 45%);
     }
 
-    /* Полноэкранный адаптивный холст для снежинок и конфетти */
     #effects-canvas {
       position: fixed;
       top: 0;
@@ -83,7 +80,6 @@
       z-index: 40;
     }
 
-    /* Анимация появления карточек и модальных окон */
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
@@ -92,12 +88,10 @@
       animation: fadeUp 0.28s ease-out forwards;
     }
 
-    /* Кастомный ползунок бюджета */
     input[type="range"] {
       accent-color: #1D3C32;
     }
 
-    /* Мягкое свечение для интерактивной карты предсказания */
     @keyframes cardPop {
       0% { opacity: 0; transform: scale(0.95) rotateX(12deg); }
       100% { opacity: 1; transform: scale(1) rotateX(0deg); }
@@ -115,7 +109,7 @@
   <!-- ==================== ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ ==================== -->
   <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-stone-200/80">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-      <!-- Логотип приложения с названием чата -->
+      <!-- Логотип приложения -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-10 h-10 rounded-2xl bg-pine text-cream flex items-center justify-center text-lg shadow-sm shrink-0">
           <i class="fa-solid fa-gift"></i>
@@ -166,7 +160,6 @@
           <i class="fa-solid fa-volume-xmark"></i>
         </button>
 
-        <!-- Кнопка выбора текущей участницы -->
         <button id="open-switcher-btn"
           class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-2xl bg-white border border-stone-200 hover:border-pine/40 shadow-xs transition max-w-[155px] sm:max-w-[200px]">
           <span id="header-avatar" class="w-7 h-7 rounded-xl bg-pine-soft flex items-center justify-center text-base shrink-0">🧸</span>
@@ -183,7 +176,7 @@
   <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
   <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 relative z-10">
 
-    <!-- Приветственная плашка чата «Психологии» -->
+    <!-- Приветственная плашка чата «Психологини» -->
     <section class="mb-6 rounded-3xl bg-pine text-cream p-5 sm:p-6 shadow-soft relative overflow-hidden">
       <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-gold/15 blur-2xl pointer-events-none"></div>
       <div class="absolute right-20 -bottom-12 w-36 h-36 rounded-full bg-berry/15 blur-2xl pointer-events-none"></div>
@@ -202,7 +195,7 @@
             Привет, Варя! Выбирай тайные подарки ✨
           </h2>
           <p class="text-xs sm:text-sm text-cream/80 mt-1 max-w-xl leading-relaxed">
-            Бронируй по одной категории или конкретному желанию у каждой из девочек (бюджет до 1 000 ₽). Всё автоматически сохраняется, а имена бронирующих остаются в секрете!
+            Бронируй любые категории и конкретные подарки у девочек (ориентир до 1 000 ₽). Можно выбирать сразу несколько позиций у одной подруги — всё сохраняется автоматически, а имена остаются в секрете!
           </p>
         </div>
 
@@ -331,7 +324,6 @@
 
     const AVATAR_OPTIONS = ['🧸', '🦊', '🦢', '🎀', '🌙', '🍒', '🐱', '🌿', '🦋', '☕', '❄️', '🍓'];
 
-    // Генератор идей до 1000 ₽ (с лёгким вайбом студенток-психологов)
     const GIFT_IDEAS = [
       { type: 'category', category: 'Канцелярия', title: 'Эстетичная канцелярия для конспектов', note: 'Блокнот в точку, пастельные маркеры и стикеры для подготовки к коллоквиумам', price: 650 },
       { type: 'category', category: 'Вайбовая кружка', title: 'Керамическая кружка с характером', note: 'Большая (350+ мл), тёплого кремового или оливкового оттенка, можно с ироничной фразой', price: 850 },
@@ -343,7 +335,6 @@
       { type: 'category', category: 'Книги и хобби', title: 'Книга по психологии или уютный роман', note: 'В мягкой обложке — почитать на каникулах без учёбы', price: 800 },
     ];
 
-    // Пять участниц чата «Психологини» для первичного наполнения
     const INITIAL_USERS = [
       {
         id: 'u1', order: 1, name: 'Варя', avatar: '🧸',
@@ -378,7 +369,6 @@
     ];
 
     const INITIAL_WISHES = [
-      // Варя (u1)
       {
         id: 'w1', userId: 'u1', type: 'category', category: 'Вайбовая кружка',
         title: 'Вайбовая керамическая кружка',
@@ -397,8 +387,6 @@
         note: 'Желательно соевый воск в стеклянном стаканчике с крышкой',
         price: 950, link: '', bookedBy: null, purchased: false, createdAt: 1003
       },
-
-      // Кира (u2)
       {
         id: 'w4', userId: 'u2', type: 'category', category: 'Уют и дом',
         title: 'Что-то для уюта на рабочий стол',
@@ -417,8 +405,6 @@
         note: 'Крупный, хорошо держит волосы — кофейного или черепахового цвета',
         price: 500, link: '', bookedBy: null, purchased: false, createdAt: 1006
       },
-
-      // Настя (u3)
       {
         id: 'w7', userId: 'u3', type: 'category', category: 'Канцелярия',
         title: 'Эстетичный планер или тетрадь на кольцах',
@@ -437,8 +423,6 @@
         note: 'Оттенка шампань, пыльной розы или тёмного шоколада',
         price: 650, link: '', bookedBy: null, purchased: false, createdAt: 1009
       },
-
-      // Даша (u4)
       {
         id: 'w10', userId: 'u4', type: 'category', category: 'Вайбовая кружка',
         title: 'Милая кружка с принтом или надписью',
@@ -457,8 +441,6 @@
         note: 'Пастельные цвета, гелевые ручки и небольшие блокнотики для заметок',
         price: 550, link: '', bookedBy: null, purchased: false, createdAt: 1012
       },
-
-      // Алиса (u5)
       {
         id: 'w13', userId: 'u5', type: 'category', category: 'Книги и хобби',
         title: 'Атмосферная книга в мягкой обложке',
@@ -479,7 +461,6 @@
       }
     ];
 
-    // Колода новогодних психологических предсказаний для чата «Психологини»
     const PSYCH_FORTUNES = [
       {
         author: 'З. Фрейд шепчет',
@@ -531,7 +512,6 @@
       }
     ];
 
-    // Теги для анонимной стены намёков и пожеланий
     const NOTE_TAGS = [
       { id: 'hint', label: 'Намёк на подарок', emoji: '🕵️‍♀️', badgeClass: 'bg-gold-soft text-amber-900 border-amber-200' },
       { id: 'wish', label: 'Тёплый привет', emoji: '💌', badgeClass: 'bg-berry-soft text-berry border-rose-200' },
@@ -569,12 +549,11 @@
 
     /**
      * ============================================================================
-     * 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И ПОДКЛЮЧЕНИЕ К ОБЛАЧНОМУ ХРАНИЛИЩУ
+     * 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И ПОДКЛЮЧЕНИЕ К FIREBASE
      * ============================================================================
      */
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'psychologii-santa-app';
 
-    // Конфигурация Firebase-проекта для работы сайта на Cloudflare Pages
     const EXTERNAL_FIREBASE_CONFIG = {
       apiKey: "AIzaSyAe-xHeJTav1Df8aFX3DucxlHeZDQJrJkc",
       authDomain: "santa-ed596.firebaseapp.com",
@@ -592,7 +571,7 @@
 
     const appState = {
       currentUserId: 'u1',
-      activeTab: 'friends', // 'friends' | 'my-wishlist' | 'my-gifts' | 'interactive'
+      activeTab: 'friends',
       selectedFriendId: null,
       snowEnabled: true,
       soundEnabled: false,
@@ -604,7 +583,6 @@
       notes: INITIAL_NOTES.map(n => ({ ...n })),
     };
 
-    // Обновление бейджа статуса сохранения в шапке
     function setSyncBadge(text, online = true) {
       const pill = document.getElementById('sync-status-pill');
       const label = document.getElementById('sync-status-text');
@@ -620,7 +598,6 @@
       }
     }
 
-    // Пути строго по правилу /artifacts/{appId}/public/data/{collectionName}
     function getPublicCol(name) {
       return collection(db, 'artifacts', appId, 'public', 'data', name);
     }
@@ -634,14 +611,12 @@
       return doc(db, 'artifacts', appId, 'users', uid, 'prefs', 'session');
     }
 
-    // Первичная инициализация облачной базы (строго 1 раз на комнату)
     async function seedCloudDataIfNeeded() {
       if (!cloudEnabled || !authUser) return;
       try {
         const initRef = getPublicDoc('santa_meta', 'psychologii_v1');
         const initSnap = await getDoc(initRef);
         if (!initSnap.exists()) {
-          // Записываем 5 профилей девочек и стартовые пожелания с фиксированными ID
           await Promise.all([
             ...INITIAL_USERS.map(u => setDoc(getPublicDoc('santa_users', u.id), u)),
             ...INITIAL_WISHES.map(w => setDoc(getPublicDoc('santa_wishes', w.id), w)),
@@ -649,7 +624,6 @@
           ]);
         }
 
-        // Отдельный флаг для стартовых записей стены, чтобы подхватились и в уже созданной комнате
         const notesInitRef = getPublicDoc('santa_meta', 'psychologii_notes_v1');
         const notesInitSnap = await getDoc(notesInitRef);
         if (!notesInitSnap.exists()) {
@@ -663,7 +637,6 @@
       }
     }
 
-    // Инициализация авторизации и подписок в реальном времени
     async function initCloudStorage() {
       try {
         const configRaw = typeof __firebase_config !== 'undefined' ? __firebase_config : EXTERNAL_FIREBASE_CONFIG;
@@ -672,7 +645,6 @@
         db = getFirestore(app);
         auth = getAuth(app);
 
-        // ОБЯЗАТЕЛЬНО: сначала авторизация (приоритет custom token), затем запросы
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
           const cred = await signInWithCustomToken(auth, __initial_auth_token);
           authUser = cred.user;
@@ -687,7 +659,6 @@
 
         cloudEnabled = true;
 
-        // Загружаем сохранённый выбранный профиль для этого пользователя
         try {
           const sessionSnap = await getDoc(getPrivateSessionDoc());
           if (sessionSnap.exists() && sessionSnap.data().selectedProfileId) {
@@ -697,13 +668,11 @@
           console.warn('Не удалось прочитать настройки сессии:', prefErr);
         }
 
-        // Проверяем, нужно ли создать стартовые 5 профилей чата «Психологини»
         await seedCloudDataIfNeeded();
 
         let usersReady = false;
         let wishesReady = false;
 
-        // Простой запрос collection() без orderBy/where — сортировка в памяти JS
         onSnapshot(
           getPublicCol('santa_users'),
           (snapshot) => {
@@ -756,7 +725,6 @@
           }
         );
 
-        // Синхронизация анонимной стены намёков и приветов
         onSnapshot(
           getPublicCol('santa_notes'),
           (snapshot) => {
@@ -789,7 +757,6 @@
       }
     }
 
-    // Сохранение выбранного профиля в приватном документе пользователя
     async function saveSelectedProfilePreference(profileId) {
       if (!cloudEnabled || !authUser) return;
       try {
@@ -804,10 +771,9 @@
 
     /**
      * ============================================================================
-     * 3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (УТИЛИТЫ, ЗВУК, УВЕДОМЛЕНИЯ, МОДАЛКИ)
+     * 3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (УТИЛИТЫ, ЗВУК, УВЕДОМЛЕНИЯ, МОДАЛКИ, ТАЙМЕР)
      * ============================================================================
      */
-
     function escapeHtml(str) {
       if (!str) return '';
       return String(str)
@@ -818,6 +784,23 @@
         .replace(/'/g, '&#39;');
     }
 
+    function normalizeUrl(raw) {
+      if (!raw) return '';
+      const trimmed = raw.trim();
+      if (!trimmed) return '';
+      if (/^https?:\/\//i.test(trimmed)) return trimmed;
+      return 'https://' + trimmed;
+    }
+
+    function declOfNum(n, titles) {
+      const num = Math.abs(n) % 100;
+      const n1 = num % 10;
+      if (num > 10 && num < 20) return titles[2];
+      if (n1 > 1 && n1 < 5) return titles[1];
+      if (n1 === 1) return titles[0];
+      return titles[2];
+    }
+
     function getCurrentUser() {
       return appState.users.find(u => u.id === appState.currentUserId) || appState.users[0];
     }
@@ -826,65 +809,63 @@
       return CATEGORIES.find(c => c.id === catName) || CATEGORIES[CATEGORIES.length - 1];
     }
 
-    function getMyBookingForFriend(friendId) {
-      return appState.wishes.find(w => w.userId === friendId && w.bookedBy === appState.currentUserId) || null;
+    function getMyBookingsForFriend(friendId) {
+      return appState.wishes.filter(w => w.userId === friendId && w.bookedBy === appState.currentUserId);
     }
 
     async function playFestiveChime(type = 'book') {
       if (!appState.soundEnabled || typeof Tone === 'undefined') return;
       try {
         await Tone.start();
-        const synth = new Tone.Synth({
+        const synth = new Tone.PolySynth(Tone.Synth, {
           oscillator: { type: 'sine' },
-          envelope: { attack: 0.01, decay: 0.25, sustain: 0.05, release: 0.6 }
+          envelope: { attack: 0.02, decay: 0.25, sustain: 0.05, release: 0.8 }
         }).toDestination();
-        synth.volume.value = -14;
-
+        synth.volume.value = -10;
         const now = Tone.now();
         if (type === 'book') {
           synth.triggerAttackRelease('E5', '16n', now);
           synth.triggerAttackRelease('G#5', '16n', now + 0.09);
           synth.triggerAttackRelease('B5', '8n', now + 0.18);
         } else {
-          synth.triggerAttackRelease('A4', '16n', now);
+          synth.triggerAttackRelease('G4', '16n', now);
         }
-      } catch (err) {
-        console.warn('Звук недоступен:', err);
+      } catch (e) {
+        console.warn('Звук недоступен:', e);
       }
     }
 
-    function showToast(message, variant = 'success') {
+    function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
-      const toast = document.createElement('div');
-      const colors = {
+      if (!container) return;
+
+      const styles = {
         success: 'bg-pine text-cream border-pine-light',
-        info: 'bg-white text-ink border-stone-200',
-        warning: 'bg-gold-soft text-amber-950 border-amber-300',
+        warning: 'bg-berry text-white border-rose-700',
+        info: 'bg-ink text-cream border-stone-700'
       };
       const icons = {
-        success: 'fa-circle-check text-gold',
-        info: 'fa-sparkles text-pine',
-        warning: 'fa-triangle-exclamation text-amber-600',
+        success: 'fa-circle-check text-gold-soft',
+        warning: 'fa-triangle-exclamation text-amber-200',
+        info: 'fa-sparkles text-gold-soft'
       };
 
-      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-lg text-sm font-medium animate-fade-up ${colors[variant] || colors.info}`;
-      toast.innerHTML = `
-        <i class="fa-solid ${icons[variant] || icons.info} text-base shrink-0"></i>
-        <span class="leading-snug">${escapeHtml(message)}</span>
-      `;
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-medium animate-fade-up ${styles[type] || styles.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} shrink-0"></i><span>${escapeHtml(message)}</span>`;
       container.appendChild(toast);
 
       setTimeout(() => {
-        toast.style.transition = 'opacity 0.25s, transform 0.25s';
+        toast.style.transition = 'opacity 0.3s, transform 0.3s';
         toast.style.opacity = '0';
         toast.style.transform = 'translateY(-6px)';
-        setTimeout(() => toast.remove(), 260);
+        setTimeout(() => toast.remove(), 320);
       }, 3200);
     }
 
-    function openModal(title, htmlContent) {
+    function openModal(title, bodyHtml) {
       document.getElementById('modal-title').textContent = title;
-      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
       document.getElementById('modal-backdrop').classList.remove('hidden');
       document.body.style.overflow = 'hidden';
     }
@@ -894,60 +875,49 @@
       document.body.style.overflow = '';
     }
 
-    /**
-     * Склонение слов для таймера (день / дня / дней и т.д.)
-     */
-    function declOfNum(n, forms) {
-      const abs = Math.abs(n) % 100;
-      const n1 = abs % 10;
-      if (abs > 10 && abs < 20) return forms[2];
-      if (n1 > 1 && n1 < 5) return forms[1];
-      if (n1 === 1) return forms[0];
-      return forms[2];
-    }
-
-    /**
-     * Живой таймер обратного отсчёта до 23 декабря
-     */
     function updateCountdown() {
       const now = new Date();
-      let targetYear = now.getFullYear();
-      const targetStart = new Date(targetYear, 11, 23, 0, 0, 0); // 23 декабря 00:00
-      const targetEnd = new Date(targetYear, 11, 23, 23, 59, 59);
+      const currentYear = now.getFullYear();
+      const targetThisYear = new Date(currentYear, 11, 23, 0, 0, 0);
+      const endOfEventDay = new Date(currentYear, 11, 23, 23, 59, 59);
 
       const titleEl = document.getElementById('countdown-title');
-      const subEl = document.getElementById('countdown-subtitle');
+      const subtitleEl = document.getElementById('countdown-subtitle');
       const boxesEl = document.getElementById('countdown-boxes');
       if (!titleEl || !boxesEl) return;
 
-      // Если сегодня именно 23 декабря — показываем праздничное состояние
-      if (now >= targetStart && now <= targetEnd) {
+      if (now >= targetThisYear && now <= endOfEventDay) {
         titleEl.textContent = '🎉 Сегодня 23 декабря — день обмена подарками!';
-        subEl.textContent = 'Пора вручать тайные сюрпризы и раскрывать всех Сант ✨';
-        document.getElementById('cd-days').textContent = '00';
-        document.getElementById('cd-hours').textContent = '00';
-        document.getElementById('cd-mins').textContent = '00';
-        document.getElementById('cd-secs').textContent = '00';
+        subtitleEl.textContent = 'Время дарить сюрпризы и раскрывать тайных Сант в «Психологинях» ✨';
+        boxesEl.innerHTML = `
+          <div class="col-span-4 px-4 py-2 rounded-xl bg-gold/25 border border-gold/40 text-gold-soft text-xs font-bold text-center">
+            🎁 С праздником, девочки!
+          </div>
+        `;
         return;
       }
 
-      // Если 23 декабря уже прошло в этом году, считаем до следующего года
-      let target = targetStart;
-      if (now > targetEnd) {
-        target = new Date(targetYear + 1, 11, 23, 0, 0, 0);
-      }
+      const target = now > endOfEventDay
+        ? new Date(currentYear + 1, 11, 23, 0, 0, 0)
+        : targetThisYear;
 
-      const diffMs = Math.max(0, target.getTime() - now.getTime());
-      const totalSec = Math.floor(diffMs / 1000);
-      const days = Math.floor(totalSec / 86400);
-      const hours = Math.floor((totalSec % 86400) / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
+      const diff = Math.max(0, target - now);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
 
-      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
-      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
-      document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
-      document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+      const pad = v => String(v).padStart(2, '0');
+      const dEl = document.getElementById('cd-days');
+      const hEl = document.getElementById('cd-hours');
+      const mEl = document.getElementById('cd-mins');
+      const sEl = document.getElementById('cd-secs');
+      if (!dEl) return;
+
+      dEl.textContent = pad(days);
+      hEl.textContent = pad(hours);
+      mEl.textContent = pad(mins);
+      sEl.textContent = pad(secs);
 
       document.getElementById('cd-days-label').textContent = declOfNum(days, ['день', 'дня', 'дней']);
       document.getElementById('cd-hours-label').textContent = declOfNum(hours, ['час', 'часа', 'часов']);
@@ -955,14 +925,9 @@
       document.getElementById('cd-secs-label').textContent = declOfNum(secs, ['секунда', 'секунды', 'секунд']);
     }
 
-    function startCountdownTimer() {
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
-    }
-
     /**
      * ============================================================================
-     * 4. АНИМАЦИЯ СНЕГОПАДА И КОНФЕТТИ НА АДАПТИВНОМ CANVAS
+     * 4. АНИМАЦИЯ СНЕГОПАДА И КОНФЕТТИ НА CANVAS
      * ============================================================================
      */
     const canvas = document.getElementById('effects-canvas');
@@ -973,60 +938,59 @@
     function resizeCanvas() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
-      initSnowflakes();
-    }
-
-    function initSnowflakes() {
-      const count = Math.min(48, Math.floor(window.innerWidth / 28));
-      snowflakes = Array.from({ length: count }, () => ({
-        x: Math.random() * canvas.width,
-        y: Math.random() * canvas.height,
-        r: Math.random() * 2.5 + 1.2,
-        speedY: Math.random() * 0.65 + 0.25,
-        drift: Math.random() * 0.6 - 0.3,
-        opacity: Math.random() * 0.45 + 0.2,
-      }));
+      if (snowflakes.length === 0) {
+        const count = Math.min(55, Math.floor(window.innerWidth / 24));
+        for (let i = 0; i < count; i++) {
+          snowflakes.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 2.4 + 1.1,
+            speedY: Math.random() * 0.65 + 0.25,
+            drift: Math.random() * 0.6 - 0.3,
+            opacity: Math.random() * 0.45 + 0.2,
+          });
+        }
+      }
     }
 
     function triggerConfettiBurst() {
-      const palette = ['#1D3C32', '#B83B48', '#C6923A', '#E8B243', '#3D7A63'];
-      const originX = canvas.width / 2;
-      const originY = canvas.height * 0.42;
-
-      for (let i = 0; i < 42; i++) {
+      const colors = ['#C6923A', '#B83B48', '#1D3C32', '#E8B243', '#E7F0EC', '#F472B6'];
+      const cx = canvas.width / 2;
+      const cy = canvas.height * 0.38;
+      for (let i = 0; i < 48; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = Math.random() * 6 + 2.5;
+        const speed = Math.random() * 7 + 2.5;
         confettiParticles.push({
-          x: originX,
-          y: originY,
+          x: cx,
+          y: cy,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 3.5,
+          vy: Math.sin(angle) * speed - 3,
           size: Math.random() * 6 + 4,
-          color: palette[Math.floor(Math.random() * palette.length)],
+          color: colors[Math.floor(Math.random() * colors.length)],
           rotation: Math.random() * 360,
-          rotSpeed: Math.random() * 8 - 4,
-          life: 1.0,
+          vRot: Math.random() * 12 - 6,
+          life: 1,
         });
       }
     }
 
-    function animateEffects() {
+    function animateCanvas() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       if (appState.snowEnabled) {
         for (const f of snowflakes) {
           f.y += f.speedY;
-          f.x += Math.sin(f.y * 0.015) * 0.35 + f.drift;
-          if (f.y > canvas.height + 6) {
-            f.y = -6;
+          f.x += f.drift + Math.sin(f.y * 0.015) * 0.25;
+          if (f.y > canvas.height + 5) {
+            f.y = -5;
             f.x = Math.random() * canvas.width;
           }
-          if (f.x > canvas.width + 6) f.x = -6;
-          if (f.x < -6) f.x = canvas.width + 6;
+          if (f.x > canvas.width + 5) f.x = -5;
+          if (f.x < -5) f.x = canvas.width + 5;
 
           ctx.beginPath();
           ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(198, 178, 146, ${f.opacity})`;
+          ctx.fillStyle = `rgba(198, 146, 58, ${f.opacity * 0.55})`;
           ctx.fill();
         }
       }
@@ -1036,7 +1000,8 @@
         p.x += p.vx;
         p.y += p.vy;
         p.vy += 0.16;
-        p.rotation += p.rotSpeed;
+        p.vx *= 0.985;
+        p.rotation += p.vRot;
         p.life -= 0.015;
 
         if (p.life <= 0) {
@@ -1049,94 +1014,92 @@
         ctx.rotate((p.rotation * Math.PI) / 180);
         ctx.globalAlpha = Math.max(0, p.life);
         ctx.fillStyle = p.color;
-        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
         ctx.restore();
       }
 
-      requestAnimationFrame(animateEffects);
+      requestAnimationFrame(animateCanvas);
     }
 
     /**
      * ============================================================================
-     * 5. ОСНОВНОЙ РЕНДЕР ИНТЕРФЕЙСА
+     * 5. ОТРИСОВКА ИНТЕРФЕЙСА (RENDER)
      * ============================================================================
      */
     function renderApp() {
-      try {
-        const me = getCurrentUser();
-        if (!me) return;
+      if (!appState.loaded) return;
 
-        const otherUsers = appState.users.filter(u => u.id !== me.id);
-        const myBookings = appState.wishes.filter(w => w.bookedBy === me.id);
+      const me = getCurrentUser();
+      if (!me) return;
 
-        // Обновляем шапку и баннер
-        document.getElementById('header-avatar').textContent = me.avatar;
-        document.getElementById('header-username').textContent = me.name;
-        document.getElementById('hero-greeting').textContent = `Привет, ${me.name}! Выбирай тайные подарки ✨`;
-        document.getElementById('hero-members-count').textContent = `${appState.users.length} участниц`;
-        document.getElementById('hero-progress-text').textContent = `${myBookings.length} из ${otherUsers.length} подруг`;
+      const otherUsers = appState.users.filter(u => u.id !== me.id);
+      const myBookings = appState.wishes.filter(w => w.bookedBy === me.id);
+      const coveredFriendsCount = new Set(myBookings.map(w => w.userId)).size;
 
-        // Бейджи количества броней
-        const badges = [
-          document.getElementById('desktop-gifts-badge'),
-          document.getElementById('mobile-gifts-badge')
-        ];
-        badges.forEach(badge => {
-          if (myBookings.length > 0) {
-            badge.textContent = myBookings.length;
-            badge.classList.remove('hidden');
-          } else {
-            badge.classList.add('hidden');
-          }
-        });
+      // Обновляем шапку и баннер
+      document.getElementById('header-avatar').textContent = me.avatar;
+      document.getElementById('header-username').textContent = me.name;
+      document.getElementById('hero-greeting').textContent = `Привет, ${me.name}! Выбирай тайные подарки ✨`;
+      document.getElementById('hero-members-count').textContent = `${appState.users.length} участниц`;
+      document.getElementById('hero-progress-text').textContent = `${coveredFriendsCount} из ${otherUsers.length} подруг • ${myBookings.length} шт.`;
 
-        // Подсветка активных вкладок
-        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-          const isActive = btn.dataset.tab === appState.activeTab;
-          btn.className = `nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${
-            isActive ? 'bg-white text-pine shadow-xs' : 'text-stone-600 hover:text-pine'
-          }`;
-        });
+      // Бейджи количества броней
+      const dBadge = document.getElementById('desktop-gifts-badge');
+      const mBadge = document.getElementById('mobile-gifts-badge');
+      if (myBookings.length > 0) {
+        dBadge.textContent = myBookings.length;
+        mBadge.textContent = myBookings.length;
+        dBadge.classList.remove('hidden');
+        mBadge.classList.remove('hidden');
+      } else {
+        dBadge.classList.add('hidden');
+        mBadge.classList.add('hidden');
+      }
 
-        document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
-          const isActive = btn.dataset.tab === appState.activeTab;
-          btn.className = `mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl text-[11px] font-medium transition relative ${
-            isActive ? 'text-pine bg-pine-soft' : 'text-stone-400 hover:text-pine'
-          }`;
-        });
+      // Активные стили навигации
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === appState.activeTab;
+        btn.className = `nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 relative ${
+          active ? 'bg-white text-pine shadow-xs font-semibold' : 'text-stone-600 hover:text-pine'
+        }`;
+      });
 
-        const container = document.getElementById('app-content');
-        if (appState.activeTab === 'friends') {
-          if (appState.selectedFriendId) {
-            renderFriendDetail(container, appState.selectedFriendId);
-          } else {
-            renderFriendsList(container, otherUsers);
-          }
-        } else if (appState.activeTab === 'my-wishlist') {
-          renderMyWishlist(container, me);
-        } else if (appState.activeTab === 'my-gifts') {
-          renderMyGifts(container, myBookings);
-        } else if (appState.activeTab === 'interactive') {
-          renderInteractiveTab(container, me);
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === appState.activeTab;
+        btn.className = `mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl text-[11px] font-medium transition relative ${
+          active ? 'text-pine bg-pine-soft/70 font-semibold' : 'text-stone-400'
+        }`;
+      });
+
+      const container = document.getElementById('app-content');
+      if (appState.activeTab === 'friends') {
+        if (appState.selectedFriendId) {
+          renderFriendDetail(container, appState.selectedFriendId);
+        } else {
+          renderFriendsList(container, otherUsers);
         }
-      } catch (error) {
-        console.error('Ошибка отрисовки интерфейса:', error);
-        showToast('Произошла ошибка при обновлении экрана', 'warning');
+      } else if (appState.activeTab === 'my-wishlist') {
+        renderMyWishlist(container, me);
+      } else if (appState.activeTab === 'my-gifts') {
+        renderMyGifts(container, myBookings);
+      } else if (appState.activeTab === 'interactive') {
+        renderInteractiveTab(container, me);
       }
     }
 
     /**
-     * ---------- ЭКРАН 1А: СПИСОК ДЕВОЧЕК ИЗ ЧАТА «ПСИХОЛОГИНИ» ----------
+     * ---------- ЭКРАН 1А: СПИСОК ПОДРУГ ----------
      */
     function renderFriendsList(container, otherUsers) {
       const cardsHtml = otherUsers.map(friend => {
         const friendWishes = appState.wishes.filter(w => w.userId === friend.id);
         const freeCount = friendWishes.filter(w => !w.bookedBy).length;
-        const myBooking = getMyBookingForFriend(friend.id);
+        const myBookingsForFriend = getMyBookingsForFriend(friend.id);
+        const myCount = myBookingsForFriend.length;
 
         return `
           <div onclick="openFriendProfile('${friend.id}')"
-            class="group cursor-pointer bg-white rounded-3xl p-5 border ${myBooking ? 'border-pine/40 ring-1 ring-pine/15' : 'border-stone-200/90'} shadow-card hover:shadow-soft hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-4">
+            class="group cursor-pointer bg-white rounded-3xl p-5 border ${myCount > 0 ? 'border-pine/40 ring-1 ring-pine/15' : 'border-stone-200/90'} shadow-card hover:shadow-soft hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-4">
             <div>
               <div class="flex items-start justify-between gap-3 mb-3">
                 <div class="flex items-center gap-3">
@@ -1153,9 +1116,9 @@
                   </div>
                 </div>
 
-                ${myBooking
+                ${myCount > 0
                   ? `<span class="px-2.5 py-1 rounded-full bg-pine-soft text-pine text-xs font-semibold flex items-center gap-1 shrink-0">
-                      <i class="fa-solid fa-check text-[10px]"></i> Выбрано
+                      <i class="fa-solid fa-check text-[10px]"></i> Выбрано: ${myCount}
                     </span>`
                   : `<span class="px-2.5 py-1 rounded-full bg-gold-soft text-amber-800 text-xs font-semibold shrink-0">
                       Ждёт Санту
@@ -1183,11 +1146,12 @@
                     </span>
                   `;
                 }).join('')}
+                ${friendWishes.length > 3 ? `<span class="px-2 py-1 text-xs text-stone-400 font-medium">+ ещё ${friendWishes.length - 3}</span>` : ''}
               </div>
             </div>
 
             <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-sm font-semibold text-pine">
-              <span>${myBooking ? 'Посмотреть или сменить бронь' : 'Открыть вишлист'}</span>
+              <span>${myCount > 0 ? 'Добавить или изменить брони' : 'Открыть вишлист'}</span>
               <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
             </div>
           </div>
@@ -1198,7 +1162,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
             <h3 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Девочки из «Психологинь»</h3>
-            <p class="text-xs sm:text-sm text-stone-500">Выбирай подругу и тайно бронируй 1 категорию или конкретный подарок</p>
+            <p class="text-xs sm:text-sm text-stone-500">Выбирай подругу и тайно бронируй любые категории или конкретные подарки</p>
           </div>
           <button onclick="openAddUserModal()" class="px-4 py-2.5 rounded-2xl bg-white border border-stone-200 hover:border-pine text-pine text-sm font-semibold shadow-xs transition flex items-center gap-2">
             <i class="fa-solid fa-user-plus text-xs"></i> Добавить участницу
@@ -1223,74 +1187,70 @@
       }
 
       const friendWishes = appState.wishes.filter(w => w.userId === friend.id);
-      const myBooking = getMyBookingForFriend(friend.id);
+      const myBookingsForFriend = getMyBookingsForFriend(friend.id);
+      const myCount = myBookingsForFriend.length;
 
       const wishesHtml = friendWishes.length === 0
-        ? `<div class="bg-white rounded-3xl p-8 text-center border border-stone-200 text-stone-500 text-sm">
-            ${escapeHtml(friend.name)} пока не добавила пожеланий 🎄
+        ? `<div class="bg-white rounded-3xl p-10 text-center border border-dashed border-stone-300 text-stone-500 text-sm">
+            ${escapeHtml(friend.name)} пока не добавила пожелания в свой вишлист ✨
           </div>`
         : friendWishes.map(w => {
           const meta = getCategoryMeta(w.category);
           const isMine = w.bookedBy === appState.currentUserId;
-          const isTakenByOther = Boolean(w.bookedBy && !isMine);
+          const isTaken = Boolean(w.bookedBy) && !isMine;
+          const safeLink = normalizeUrl(w.link);
 
           return `
-            <div class="rounded-3xl p-5 border transition-all ${
-              isMine
-                ? 'bg-pine-soft/75 border-pine/40 shadow-card'
-                : isTakenByOther
-                  ? 'bg-stone-100/80 border-stone-200/80 opacity-80'
-                  : 'bg-white border-stone-200 shadow-card'
-            }">
-              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div class="bg-white rounded-3xl p-5 border ${
+              isMine ? 'border-pine ring-1 ring-pine/20 bg-pine-soft/20'
+              : isTaken ? 'border-stone-200 opacity-75'
+              : 'border-stone-200'
+            } shadow-card transition">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex-1 min-w-0">
                   <div class="flex flex-wrap items-center gap-2 mb-2">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border ${meta.badgeClass}">
                       <span>${meta.emoji}</span>
                       <span>${escapeHtml(w.category)}</span>
                     </span>
-                    <span class="px-2.5 py-1 rounded-xl text-xs font-medium bg-parchment text-stone-600">
-                      ${w.type === 'category' ? 'Категория-вайб' : 'Конкретный подарок'}
-                    </span>
-                    <span class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-pine">
+                    <span class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-parchment text-pine">
                       до ${w.price} ₽
                     </span>
+                    ${w.type === 'specific' ? `
+                      <span class="px-2 py-0.5 rounded-lg text-[11px] font-medium bg-stone-100 text-stone-500">Конкретный</span>
+                    ` : ''}
                   </div>
 
-                  <h4 class="text-lg font-bold text-ink ${isTakenByOther ? 'line-through text-stone-500' : ''}">
+                  <h4 class="text-lg font-bold text-ink ${isTaken ? 'line-through text-stone-400' : ''}">
                     ${escapeHtml(w.title)}
                   </h4>
-
-                  ${w.note ? `<p class="text-sm text-stone-600 mt-1.5 leading-relaxed">${escapeHtml(w.note)}</p>` : ''}
-
-                  ${w.link ? `
-                    <a href="${escapeHtml(w.link)}" target="_blank" rel="noopener noreferrer"
-                      class="inline-flex items-center gap-1.5 text-xs font-semibold text-pine hover:underline mt-2.5">
-                      <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Посмотреть пример / ссылку
+                  ${w.note ? `<p class="text-sm text-stone-600 mt-1 leading-relaxed">${escapeHtml(w.note)}</p>` : ''}
+                  ${safeLink ? `
+                    <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 text-xs font-semibold text-pine hover:underline mt-2 break-all">
+                      <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i> Открыть ссылку на подарок
                     </a>
                   ` : ''}
                 </div>
 
-                <!-- Блок кнопки бронирования (чужие имена никогда не отображаются) -->
-                <div class="sm:w-52 shrink-0 flex flex-col justify-center">
+                <div class="sm:w-52 shrink-0 flex flex-col gap-2">
                   ${isMine ? `
-                    <div class="text-center mb-2 px-3 py-1.5 rounded-xl bg-pine text-cream text-xs font-semibold flex items-center justify-center gap-1.5">
+                    <div class="px-4 py-2.5 rounded-2xl bg-pine text-cream text-xs font-semibold text-center flex items-center justify-center gap-1.5">
                       <i class="fa-solid fa-user-secret"></i> Твоя тайная бронь
                     </div>
                     <button onclick="cancelBooking('${w.id}')"
-                      class="w-full py-2.5 px-4 rounded-2xl bg-white border border-berry/40 text-berry hover:bg-berry-soft text-xs font-semibold transition">
+                      class="w-full py-2 px-3 rounded-xl bg-white border border-stone-200 hover:border-berry hover:text-berry text-stone-500 text-xs font-semibold transition">
                       Снять бронь
                     </button>
-                  ` : isTakenByOther ? `
-                    <div class="w-full py-3 px-4 rounded-2xl bg-stone-200/80 text-stone-500 text-xs font-semibold text-center flex items-center justify-center gap-1.5">
-                      <i class="fa-solid fa-lock"></i> Уже занято тайно
+                  ` : isTaken ? `
+                    <div class="px-4 py-3 rounded-2xl bg-stone-100 border border-stone-200 text-stone-500 text-xs font-semibold text-center flex items-center justify-center gap-1.5">
+                      <i class="fa-solid fa-lock text-[11px]"></i> Уже занято кем-то 🤫
                     </div>
-                    <p class="text-[11px] text-stone-400 text-center mt-1.5">Кем именно — секрет 🤫</p>
                   ` : `
                     <button onclick="handleBookWish('${w.id}')"
-                      class="w-full py-3 px-4 rounded-2xl ${myBooking ? 'bg-white border-2 border-pine text-pine hover:bg-pine-soft' : 'bg-pine text-cream hover:bg-pine-light shadow-sm'} text-sm font-semibold transition flex items-center justify-center gap-2">
+                      class="w-full py-3 px-4 rounded-2xl bg-pine text-cream hover:bg-pine-light shadow-sm text-sm font-semibold transition flex items-center justify-center gap-2">
                       <i class="fa-solid fa-gift text-xs"></i>
-                      <span>${myBooking ? 'Выбрать вместо текущей' : 'Забронировать тайно'}</span>
+                      <span>Забронировать тайно</span>
                     </button>
                   `}
                 </div>
@@ -1315,13 +1275,13 @@
                 <p class="text-sm text-stone-600 mt-1">${escapeHtml(friend.bio || '')}</p>
               </div>
             </div>
-            ${myBooking ? `
+            ${myCount > 0 ? `
               <div class="px-4 py-2.5 rounded-2xl bg-pine-soft border border-pine/25 text-pine text-xs font-semibold shrink-0">
-                ✨ Ты уже забронировала 1 подарок для ${escapeHtml(friend.name)}
+                ✨ Ты забронировала ${myCount} ${declOfNum(myCount, ['подарок', 'подарка', 'подарков'])} для ${escapeHtml(friend.name)}
               </div>
             ` : `
               <div class="px-4 py-2.5 rounded-2xl bg-gold-soft border border-amber-200 text-amber-900 text-xs font-semibold shrink-0">
-                🎁 Можно выбрать 1 категорию
+                🎁 Можно выбрать один или несколько подарков
               </div>
             `}
           </div>
@@ -1361,6 +1321,7 @@
         : myWishes.map(w => {
           const meta = getCategoryMeta(w.category);
           const isBooked = Boolean(w.bookedBy);
+          const safeLink = normalizeUrl(w.link);
 
           return `
             <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-card flex flex-col sm:flex-row sm:items-start justify-between gap-4">
@@ -1383,10 +1344,10 @@
 
                 <h4 class="text-lg font-bold text-ink">${escapeHtml(w.title)}</h4>
                 ${w.note ? `<p class="text-sm text-stone-600 mt-1 leading-relaxed">${escapeHtml(w.note)}</p>` : ''}
-                ${w.link ? `
-                  <a href="${escapeHtml(w.link)}" target="_blank" rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-pine hover:underline mt-2">
-                    <i class="fa-solid fa-link text-[10px]"></i> Прикреплённая ссылка
+                ${safeLink ? `
+                  <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-pine hover:underline mt-2 break-all">
+                    <i class="fa-solid fa-link text-[10px] shrink-0"></i> Прикреплённая ссылка
                   </a>
                 ` : ''}
               </div>
@@ -1471,10 +1432,10 @@
             <div class="text-5xl mb-3">🤫</div>
             <h3 class="font-serif text-3xl font-bold text-pine mb-2">Секретный список пока пуст</h3>
             <p class="text-sm text-stone-500 max-w-md mx-auto mb-6">
-              Зайди во вкладку «Девочки», выбери по одной категории у каждой подруги — и все твои тайные подарки соберутся здесь как удобный чек-лист покупок!
+              Зайди во вкладку «Девочки», выбери подарки и категории у подруг — и все твои тайные брони соберутся здесь как удобный чек-лист покупок!
             </p>
             <button onclick="switchTab('friends')" class="px-5 py-3 rounded-2xl bg-pine text-cream text-sm font-semibold hover:bg-pine-light transition">
-              Перейти к вишлистам подруг
+              Перейти к вишлистам подруг →
             </button>
           </div>
         `;
@@ -1484,6 +1445,8 @@
       const itemsHtml = myBookings.map(w => {
         const recipient = appState.users.find(u => u.id === w.userId);
         const meta = getCategoryMeta(w.category);
+        const safeLink = normalizeUrl(w.link);
+
         return `
           <div class="bg-white rounded-3xl p-5 border ${w.purchased ? 'border-pine/30 bg-pine-soft/30' : 'border-stone-200'} shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div class="flex items-start gap-3.5 flex-1 min-w-0">
@@ -1513,6 +1476,13 @@
                 </h4>
 
                 ${w.note ? `<p class="text-xs sm:text-sm text-stone-600 mt-1">${escapeHtml(w.note)}</p>` : ''}
+
+                ${safeLink ? `
+                  <a href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-pine hover:underline mt-1.5 break-all">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-[10px] shrink-0"></i> Открыть ссылку на товар
+                  </a>
+                ` : ''}
 
                 ${recipient && recipient.antiWish ? `
                   <p class="text-xs text-berry mt-2">
@@ -1714,7 +1684,6 @@
               </form>
             </div>
 
-            <!-- Лента анонимных карточек -->
             <div class="flex flex-col gap-3">
               ${notesHtml}
             </div>
@@ -1731,7 +1700,6 @@
      * 6. ДЕЙСТВИЯ ПОЛЬЗОВАТЕЛЯ (С СОХРАНЕНИЕМ В ОБЛАЧНУЮ БАЗУ)
      * ============================================================================
      */
-
     function switchTab(tabName) {
       appState.activeTab = tabName;
       if (tabName !== 'friends') {
@@ -1752,37 +1720,12 @@
       renderApp();
     }
 
-    // Тайное бронирование категории
+    // Тайное бронирование подарка или категории (без ограничения по количеству у одной подруги)
     async function handleBookWish(wishId) {
       const targetWish = appState.wishes.find(w => w.id === wishId);
       if (!targetWish || targetWish.bookedBy) return;
 
-      const existingBooking = getMyBookingForFriend(targetWish.userId);
       const friend = appState.users.find(u => u.id === targetWish.userId);
-
-      if (existingBooking) {
-        openModal('Поменять тайную бронь?', `
-          <p class="text-sm text-stone-600 leading-relaxed mb-4">
-            По правилам игры у каждой подруги можно забронировать <strong>1 категорию или подарок</strong>.
-            Сейчас у <strong>${escapeHtml(friend.name)}</strong> ты выбрала:
-          </p>
-          <div class="p-3.5 rounded-2xl bg-parchment border border-stone-200 text-sm font-semibold text-ink mb-4">
-            ${escapeHtml(existingBooking.title)}
-          </div>
-          <p class="text-sm text-stone-600 mb-5">
-            Освободить этот вариант и тайно перебронировать на <strong>«${escapeHtml(targetWish.title)}»</strong>?
-          </p>
-          <div class="flex gap-3">
-            <button onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-parchment text-stone-700 font-semibold text-sm hover:bg-stone-200 transition">
-              Оставить как есть
-            </button>
-            <button onclick="confirmRebook('${existingBooking.id}', '${targetWish.id}')" class="flex-1 py-3 rounded-2xl bg-pine text-cream font-semibold text-sm hover:bg-pine-light transition">
-              Да, поменять!
-            </button>
-          </div>
-        `);
-        return;
-      }
 
       try {
         targetWish.bookedBy = appState.currentUserId;
@@ -1795,40 +1738,11 @@
         }
         triggerConfettiBurst();
         playFestiveChime('book');
-        showToast(`Тайно забронировано для ${friend.name}! Сохранено 🤫`, 'success');
+        showToast(`Тайно забронировано для ${friend ? friend.name : 'подруги'}! Сохранено 🤫`, 'success');
         renderApp();
       } catch (err) {
         console.error('Ошибка бронирования:', err);
         showToast('Не удалось сохранить бронь, попробуй ещё раз', 'warning');
-      }
-    }
-
-    async function confirmRebook(oldWishId, newWishId) {
-      const oldWish = appState.wishes.find(w => w.id === oldWishId);
-      const newWish = appState.wishes.find(w => w.id === newWishId);
-      try {
-        if (oldWish) {
-          oldWish.bookedBy = null;
-          oldWish.purchased = false;
-        }
-        if (newWish) {
-          newWish.bookedBy = appState.currentUserId;
-          newWish.purchased = false;
-        }
-        if (cloudEnabled && authUser) {
-          const ops = [];
-          if (oldWish) ops.push(updateDoc(getPublicDoc('santa_wishes', oldWish.id), { bookedBy: null, purchased: false }));
-          if (newWish) ops.push(updateDoc(getPublicDoc('santa_wishes', newWish.id), { bookedBy: appState.currentUserId, purchased: false }));
-          await Promise.all(ops);
-        }
-        closeModal();
-        triggerConfettiBurst();
-        playFestiveChime('book');
-        showToast('Тайная бронь обновлена и сохранена! ✨', 'success');
-        renderApp();
-      } catch (err) {
-        console.error('Ошибка перебронирования:', err);
-        showToast('Не удалось обновить бронь', 'warning');
       }
     }
 
@@ -1845,7 +1759,7 @@
           });
         }
         playFestiveChime('cancel');
-        showToast('Бронь снята — теперь эту категорию сможет выбрать другая подруга', 'info');
+        showToast('Бронь снята — теперь этот подарок сможет выбрать другая подруга', 'info');
         renderApp();
       } catch (err) {
         console.error('Ошибка снятия брони:', err);
@@ -1882,7 +1796,7 @@
         if (cloudEnabled && authUser) {
           await updateDoc(getPublicDoc('santa_users', me.id), { hideBookingOnOwn: hideStatus });
         }
-        showToast(hideStatus ? 'Включена полная интрига: значки брони скрыты' : 'Теперь видно, какие категории уже заняты (без имён)', 'info');
+        showToast(hideStatus ? 'Включена полная интрига: значки брони скрыты' : 'Теперь видно, какие подарки уже заняты (без имён)', 'info');
         renderApp();
       } catch (err) {
         console.error('Ошибка сохранения приватности:', err);
@@ -1890,7 +1804,6 @@
       }
     }
 
-    // Вытянуть случайное психологическое предсказание (без повтора подряд)
     function drawFortune() {
       const pool = PSYCH_FORTUNES.filter(f => !appState.currentFortune || f.title !== appState.currentFortune.title);
       const picked = pool[Math.floor(Math.random() * pool.length)];
@@ -1900,13 +1813,11 @@
       renderApp();
     }
 
-    // Выбор тега для анонимной записки
     function selectNoteTag(tagId) {
       appState.selectedNoteTag = tagId;
       renderApp();
     }
 
-    // Отправка анонимного намёка / пожелания на общую стену
     async function handleAddNote(e) {
       e.preventDefault();
       const textEl = document.getElementById('note-text');
@@ -1941,7 +1852,6 @@
       }
     }
 
-    // Лайк на анонимную записку
     async function likeNote(noteId) {
       const note = appState.notes.find(n => n.id === noteId);
       if (!note) return;
@@ -2045,9 +1955,9 @@
             <label for="wf-link" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">
               Ссылка на пример (необязательно)
             </label>
-            <input id="wf-link" type="url"
+            <input id="wf-link" type="text"
               value="${escapeHtml(existing ? existing.link : '')}"
-              placeholder="https://..."
+              placeholder="https://wildberries.ru/... или ozon.ru/..."
               class="w-full px-4 py-2.5 rounded-2xl bg-white border border-stone-200 focus:outline-none focus:border-pine text-sm">
           </div>
 
@@ -2100,7 +2010,7 @@
       const title = document.getElementById('wf-title').value.trim();
       const note = document.getElementById('wf-note').value.trim();
       const price = Math.min(BUDGET_LIMIT, Math.max(50, Number(document.getElementById('wf-price').value) || 500));
-      const link = document.getElementById('wf-link').value.trim();
+      const link = normalizeUrl(document.getElementById('wf-link').value);
 
       if (!title) return;
 
@@ -2384,11 +2294,11 @@
         <div class="flex flex-col gap-3.5 text-sm text-stone-600 leading-relaxed">
           <div class="p-4 rounded-2xl bg-white border border-stone-200">
             <p class="font-semibold text-pine mb-1">1. Все данные сохраняются автоматически</p>
-            <p>Если ты закроешь страницу и вернёшься позже — твои пожелания, настройки профиля и все тайные брони останутся на месте и не слетят.</p>
+            <p>Если ты закроешь страницу и вернёшься позже — твои пожелания, настройки профиля и все тайные брони останутся на месте и синхронизируются у всех девочек.</p>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-stone-200">
-            <p class="font-semibold text-pine mb-1">2. Правило «1 категория на подругу» (до 1 000 ₽)</p>
-            <p>Для Вари, Киры, Насти, Даши и Алисы: каждая бронирует по одной категории у остальных четырёх девочек, чтобы подарки не повторялись.</p>
+            <p class="font-semibold text-pine mb-1">2. Свободная бронь подарков (ориентир до 1 000 ₽)</p>
+            <p>У каждой из девочек можно тайно забронировать один или сразу несколько небольших подарков и ссылок, чтобы собрать классный набор и ничего не продублировать.</p>
           </div>
           <div class="p-4 rounded-2xl bg-white border border-stone-200">
             <p class="font-semibold text-berry mb-1">3. Полная анонимность</p>
@@ -2411,10 +2321,12 @@
       openFriendProfile,
       closeFriendProfile,
       handleBookWish,
-      confirmRebook,
       cancelBooking,
       togglePurchased,
       toggleOwnPrivacy,
+      drawFortune,
+      selectNoteTag,
+      likeNote,
       openWishFormModal,
       setWishType,
       selectFormCategory,
@@ -2427,55 +2339,48 @@
       openEditProfileModal,
       selectAvatar,
       openHowItWorksModal,
-      closeModal,
-      drawFortune,
-      selectNoteTag,
-      likeNote
+      closeModal
     });
 
-    function bindGlobalEvents() {
-      document.querySelectorAll('.nav-tab-btn, .mobile-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
+    // Навигация и системные кнопки
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
 
-      document.getElementById('open-switcher-btn').addEventListener('click', openUserSwitcherModal);
-      document.getElementById('how-it-works-btn').addEventListener('click', openHowItWorksModal);
+    document.getElementById('open-switcher-btn').addEventListener('click', openUserSwitcherModal);
+    document.getElementById('how-it-works-btn').addEventListener('click', openHowItWorksModal);
+    document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+    document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-backdrop') closeModal();
+    });
 
-      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
-      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
-        if (e.target.id === 'modal-backdrop') closeModal();
-      });
+    document.getElementById('toggle-snow-btn').addEventListener('click', (e) => {
+      appState.snowEnabled = !appState.snowEnabled;
+      const btn = e.currentTarget;
+      btn.classList.toggle('text-pine', appState.snowEnabled);
+      btn.classList.toggle('text-stone-400', !appState.snowEnabled);
+      showToast(appState.snowEnabled ? 'Снегопад включён ❄️' : 'Снегопад выключен', 'info');
+    });
 
-      document.getElementById('toggle-snow-btn').addEventListener('click', (e) => {
-        appState.snowEnabled = !appState.snowEnabled;
-        const btn = e.currentTarget;
-        btn.classList.toggle('text-pine', appState.snowEnabled);
-        btn.classList.toggle('text-stone-400', !appState.snowEnabled);
-        showToast(appState.snowEnabled ? 'Снегопад включён ❄️' : 'Снегопад выключен', 'info');
-      });
+    document.getElementById('toggle-sound-btn').addEventListener('click', (e) => {
+      appState.soundEnabled = !appState.soundEnabled;
+      const btn = e.currentTarget;
+      btn.innerHTML = appState.soundEnabled
+        ? '<i class="fa-solid fa-volume-high"></i>'
+        : '<i class="fa-solid fa-volume-xmark"></i>';
+      btn.classList.toggle('text-pine', appState.soundEnabled);
+      btn.classList.toggle('text-stone-400', !appState.soundEnabled);
+      if (appState.soundEnabled) playFestiveChime('cancel');
+      showToast(appState.soundEnabled ? 'Праздничный звук включён 🔔' : 'Звук выключен', 'info');
+    });
 
-      document.getElementById('toggle-sound-btn').addEventListener('click', (e) => {
-        appState.soundEnabled = !appState.soundEnabled;
-        const btn = e.currentTarget;
-        btn.innerHTML = appState.soundEnabled
-          ? '<i class="fa-solid fa-volume-high"></i>'
-          : '<i class="fa-solid fa-volume-xmark"></i>';
-        btn.classList.toggle('text-pine', appState.soundEnabled);
-        btn.classList.toggle('text-stone-400', !appState.soundEnabled);
-        if (appState.soundEnabled) playFestiveChime('book');
-      });
-
-      window.addEventListener('resize', resizeCanvas);
-    }
-
-    // Обязательный запуск анимации и загрузки данных после window.onload
-    window.onload = function () {
-      bindGlobalEvents();
-      startCountdownTimer();
-      resizeCanvas();
-      animateEffects();
-      initCloudStorage();
-    };
+    // Запуск эффектов, таймера и облачной синхронизации
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+    animateCanvas();
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+    initCloudStorage();
   </script>
 </body>
 </html>
