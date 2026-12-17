@@ -1,0 +1,2481 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Психологини • Тайный Санта до 1000 ₽</title>
+
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Подключение шрифтов: Inter для интерфейса и Cormorant Garamond для праздничных заголовков -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Подключение иконок Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Подключение Tone.js для мягкого праздничного звона при бронировании -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <!-- Конфигурация дизайн-токенов Tailwind -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Cormorant Garamond', 'serif'],
+          },
+          colors: {
+            cream: '#FBF8F3',
+            parchment: '#F3ECE1',
+            pine: {
+              DEFAULT: '#1D3C32',
+              light: '#2A5446',
+              soft: '#E7F0EC',
+            },
+            berry: {
+              DEFAULT: '#B83B48',
+              soft: '#FCECEF',
+            },
+            gold: {
+              DEFAULT: '#C6923A',
+              soft: '#FBF3E2',
+            },
+            ink: '#22211F',
+          },
+          boxShadow: {
+            soft: '0 8px 30px rgba(29, 60, 50, 0.06)',
+            card: '0 4px 18px rgba(29, 60, 50, 0.05)',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Плавная прокрутка и предотвращение горизонтального скролла */
+    html, body {
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+      background-color: #FBF8F3;
+      color: #22211F;
+    }
+
+    /* Тонкий фоновый градиент с тёплым зимним свечением */
+    .winter-bg {
+      background-image:
+        radial-gradient(circle at 12% 8%, rgba(198, 146, 58, 0.12), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(29, 60, 50, 0.08), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(184, 59, 72, 0.06), transparent 45%);
+    }
+
+    /* Полноэкранный адаптивный холст для снежинок и конфетти */
+    #effects-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Анимация появления карточек и модальных окон */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-up {
+      animation: fadeUp 0.28s ease-out forwards;
+    }
+
+    /* Кастомный ползунок бюджета */
+    input[type="range"] {
+      accent-color: #1D3C32;
+    }
+
+    /* Мягкое свечение для интерактивной карты предсказания */
+    @keyframes cardPop {
+      0% { opacity: 0; transform: scale(0.95) rotateX(12deg); }
+      100% { opacity: 1; transform: scale(1) rotateX(0deg); }
+    }
+    .animate-card-pop {
+      animation: cardPop 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="winter-bg min-h-screen font-sans antialiased pb-24 md:pb-12 relative">
+
+  <!-- Адаптивный canvas для мягкого снегопада и праздничного конфетти -->
+  <canvas id="effects-canvas"></canvas>
+
+  <!-- ==================== ВЕРХНЯЯ ПАНЕЛЬ НАВИГАЦИИ ==================== -->
+  <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <!-- Логотип приложения с названием чата -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-2xl bg-pine text-cream flex items-center justify-center text-lg shadow-sm shrink-0">
+          <i class="fa-solid fa-gift"></i>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <h1 class="font-serif text-xl sm:text-2xl font-bold text-pine leading-none tracking-tight truncate">
+              Психологини
+            </h1>
+            <span id="sync-status-pill" title="Статус сохранения данных"
+              class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-pine-soft text-pine border border-pine/15">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+              <span id="sync-status-text">Подключение...</span>
+            </span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-stone-500 font-medium mt-0.5 truncate">
+            Тайный Санта • до <span class="text-berry font-semibold">1 000 ₽</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Десктопные вкладки -->
+      <nav class="hidden md:flex items-center bg-parchment/80 p-1 rounded-2xl border border-stone-200/70" aria-label="Основная навигация">
+        <button data-tab="friends" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2">
+          <i class="fa-solid fa-sparkles text-xs"></i> Девочки
+        </button>
+        <button data-tab="my-wishlist" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2">
+          <i class="fa-regular fa-heart text-xs"></i> Мой вишлист
+        </button>
+        <button data-tab="my-gifts" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 relative">
+          <i class="fa-solid fa-user-secret text-xs"></i> Мои брони
+          <span id="desktop-gifts-badge" class="hidden ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-berry text-white leading-none">0</span>
+        </button>
+        <button data-tab="interactive" class="nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles text-xs"></i> Интерактив
+        </button>
+      </nav>
+
+      <!-- Правые кнопки: снег, звук, переключение профиля -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="toggle-snow-btn" title="Включить/выключить снег"
+          class="w-10 h-10 rounded-xl bg-white border border-stone-200 text-pine hover:bg-pine-soft transition flex items-center justify-center shadow-xs">
+          <i class="fa-regular fa-snowflake"></i>
+        </button>
+
+        <button id="toggle-sound-btn" title="Включить/выключить праздничный звук"
+          class="w-10 h-10 rounded-xl bg-white border border-stone-200 text-stone-400 hover:text-pine hover:bg-pine-soft transition flex items-center justify-center shadow-xs">
+          <i class="fa-solid fa-volume-xmark"></i>
+        </button>
+
+        <!-- Кнопка выбора текущей участницы -->
+        <button id="open-switcher-btn"
+          class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-2xl bg-white border border-stone-200 hover:border-pine/40 shadow-xs transition max-w-[155px] sm:max-w-[200px]">
+          <span id="header-avatar" class="w-7 h-7 rounded-xl bg-pine-soft flex items-center justify-center text-base shrink-0">🧸</span>
+          <div class="text-left min-w-0">
+            <span class="block text-[10px] uppercase tracking-wider text-stone-400 font-semibold leading-none">Профиль</span>
+            <span id="header-username" class="block text-sm font-semibold text-ink truncate leading-tight">Варя</span>
+          </div>
+          <i class="fa-solid fa-chevron-down text-[10px] text-stone-400 ml-0.5"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7 relative z-10">
+
+    <!-- Приветственная плашка чата «Психологии» -->
+    <section class="mb-6 rounded-3xl bg-pine text-cream p-5 sm:p-6 shadow-soft relative overflow-hidden">
+      <div class="absolute -right-8 -top-8 w-44 h-44 rounded-full bg-gold/15 blur-2xl pointer-events-none"></div>
+      <div class="absolute right-20 -bottom-12 w-36 h-36 rounded-full bg-berry/15 blur-2xl pointer-events-none"></div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative z-10">
+        <div>
+          <div class="inline-flex flex-wrap items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-gold-soft text-xs font-medium mb-2.5 border border-white/10">
+            <i class="fa-solid fa-comments text-[10px]"></i>
+            <span>Чат «Психологини»</span>
+            <span class="opacity-50">•</span>
+            <span id="hero-members-count">5 участниц</span>
+            <span class="opacity-50">•</span>
+            <span>Анонимная бронь</span>
+          </div>
+          <h2 id="hero-greeting" class="font-serif text-2xl sm:text-3xl font-bold leading-tight">
+            Привет, Варя! Выбирай тайные подарки ✨
+          </h2>
+          <p class="text-xs sm:text-sm text-cream/80 mt-1 max-w-xl leading-relaxed">
+            Бронируй по одной категории или конкретному желанию у каждой из девочек (бюджет до 1 000 ₽). Всё автоматически сохраняется, а имена бронирующих остаются в секрете!
+          </p>
+        </div>
+
+        <!-- Мини-сводка прогресса -->
+        <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 bg-white/10 backdrop-blur-xs rounded-2xl px-4 py-3 border border-white/15 shrink-0">
+          <div class="text-left sm:text-right">
+            <span class="text-[11px] uppercase tracking-wider text-cream/70 block">Твой прогресс</span>
+            <span id="hero-progress-text" class="text-lg font-bold text-white">0 из 4 подруг</span>
+          </div>
+          <button id="how-it-works-btn" class="text-xs font-medium text-gold-soft hover:underline flex items-center gap-1">
+            <i class="fa-regular fa-circle-question"></i> Как это работает?
+          </button>
+        </div>
+      </div>
+
+      <!-- Таймер обратного отсчёта до 23 декабря -->
+      <div class="mt-4 pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl bg-gold/20 border border-gold/30 text-gold-soft flex items-center justify-center text-sm shrink-0">
+            <i class="fa-regular fa-clock"></i>
+          </div>
+          <div>
+            <span id="countdown-title" class="block text-xs sm:text-sm font-semibold text-white leading-tight">
+              До обмена подарками 23 декабря
+            </span>
+            <span id="countdown-subtitle" class="block text-[11px] text-cream/70">
+              Успеваем выбрать и красиво упаковать сюрпризы 🎀
+            </span>
+          </div>
+        </div>
+
+        <div id="countdown-boxes" class="grid grid-cols-4 gap-2 shrink-0">
+          <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-1.5 text-center min-w-[56px]">
+            <span id="cd-days" class="block text-base sm:text-lg font-bold text-white leading-none tabular-nums">00</span>
+            <span id="cd-days-label" class="block text-[10px] text-cream/70 mt-0.5">дней</span>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-1.5 text-center min-w-[56px]">
+            <span id="cd-hours" class="block text-base sm:text-lg font-bold text-white leading-none tabular-nums">00</span>
+            <span id="cd-hours-label" class="block text-[10px] text-cream/70 mt-0.5">часов</span>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-1.5 text-center min-w-[56px]">
+            <span id="cd-mins" class="block text-base sm:text-lg font-bold text-white leading-none tabular-nums">00</span>
+            <span id="cd-mins-label" class="block text-[10px] text-cream/70 mt-0.5">минут</span>
+          </div>
+          <div class="bg-white/10 border border-white/15 rounded-xl px-2.5 py-1.5 text-center min-w-[56px]">
+            <span id="cd-secs" class="block text-base sm:text-lg font-bold text-gold-soft leading-none tabular-nums">00</span>
+            <span id="cd-secs-label" class="block text-[10px] text-cream/70 mt-0.5">секунд</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Контейнер динамического контента вкладок -->
+    <div id="app-content" class="animate-fade-up">
+      <div class="bg-white rounded-3xl p-10 text-center border border-stone-200 shadow-card">
+        <div class="w-10 h-10 border-4 border-pine/20 border-t-pine rounded-full animate-spin mx-auto mb-3"></div>
+        <p class="text-sm text-stone-500 font-medium">Загружаем вишлисты чата «Психологини»...</p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ==================== МОБИЛЬНАЯ НИЖНЯЯ НАВИГАЦИЯ ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200 px-2 py-2 flex items-center justify-around shadow-lg">
+    <button data-tab="friends" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl text-[11px] font-medium transition">
+      <i class="fa-solid fa-sparkles text-lg mb-0.5"></i>
+      <span>Девочки</span>
+    </button>
+    <button data-tab="my-wishlist" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl text-[11px] font-medium transition">
+      <i class="fa-regular fa-heart text-lg mb-0.5"></i>
+      <span>Мой список</span>
+    </button>
+    <button data-tab="my-gifts" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl text-[11px] font-medium transition relative">
+      <i class="fa-solid fa-user-secret text-lg mb-0.5"></i>
+      <span>Мои брони</span>
+      <span id="mobile-gifts-badge" class="hidden absolute top-1 right-1 px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-berry text-white leading-none">0</span>
+    </button>
+    <button data-tab="interactive" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl text-[11px] font-medium transition">
+      <i class="fa-solid fa-wand-magic-sparkles text-lg mb-0.5"></i>
+      <span>Интерактив</span>
+    </button>
+  </nav>
+
+  <!-- ==================== МОДАЛЬНОЕ ОКНО (УНИВЕРСАЛЬНОЕ) ==================== -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 hidden bg-ink/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div id="modal-card" class="bg-cream w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 max-h-[90vh] flex flex-col overflow-hidden animate-fade-up">
+      <div class="px-6 py-4 border-b border-stone-200/80 flex items-center justify-between bg-white/70">
+        <h3 id="modal-title" class="font-serif text-2xl font-bold text-pine">Заголовок</h3>
+        <button id="modal-close-btn" class="w-9 h-9 rounded-xl bg-parchment hover:bg-stone-200 text-stone-600 flex items-center justify-center transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-6 overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ВСПЛЫВАЮЩИЕ УВЕДОМЛЕНИЯ (TOAST) ==================== -->
+  <div id="toast-container" class="fixed top-20 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none max-w-sm ml-auto"></div>
+
+  <!-- ==================== ОСНОВНАЯ ЛОГИКА + ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /**
+     * ============================================================================
+     * 1. КОНФИГУРАЦИЯ КАТЕГОРИЙ, СТАРТОВЫХ ПРОФИЛЕЙ ЧАТА «ПСИХОЛОГИНИ» И ИДЕЙ
+     * ============================================================================
+     */
+    const BUDGET_LIMIT = 1000;
+
+    const CATEGORIES = [
+      { id: 'Канцелярия', icon: 'fa-pen-nib', emoji: '📓', badgeClass: 'bg-amber-50 text-amber-800 border-amber-200' },
+      { id: 'Вайбовая кружка', icon: 'fa-mug-hot', emoji: '☕', badgeClass: 'bg-orange-50 text-orange-800 border-orange-200' },
+      { id: 'Уют и дом', icon: 'fa-fire-flame-curved', emoji: '🕯️', badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200' },
+      { id: 'Уход и красота', icon: 'fa-wand-magic-sparkles', emoji: '🧴', badgeClass: 'bg-rose-50 text-rose-800 border-rose-200' },
+      { id: 'Вкусняшки', icon: 'fa-cookie-bite', emoji: '🍫', badgeClass: 'bg-yellow-50 text-yellow-800 border-yellow-200' },
+      { id: 'Книги и хобби', icon: 'fa-book-open', emoji: '📖', badgeClass: 'bg-indigo-50 text-indigo-800 border-indigo-200' },
+      { id: 'Аксессуары', icon: 'fa-gem', emoji: '🧣', badgeClass: 'bg-purple-50 text-purple-800 border-purple-200' },
+      { id: 'Конкретный подарок', icon: 'fa-star', emoji: '🎁', badgeClass: 'bg-berry-soft text-berry border-rose-200' },
+    ];
+
+    const AVATAR_OPTIONS = ['🧸', '🦊', '🦢', '🎀', '🌙', '🍒', '🐱', '🌿', '🦋', '☕', '❄️', '🍓'];
+
+    // Генератор идей до 1000 ₽ (с лёгким вайбом студенток-психологов)
+    const GIFT_IDEAS = [
+      { type: 'category', category: 'Канцелярия', title: 'Эстетичная канцелярия для конспектов', note: 'Блокнот в точку, пастельные маркеры и стикеры для подготовки к коллоквиумам', price: 650 },
+      { type: 'category', category: 'Вайбовая кружка', title: 'Керамическая кружка с характером', note: 'Большая (350+ мл), тёплого кремового или оливкового оттенка, можно с ироничной фразой', price: 850 },
+      { type: 'category', category: 'Уют и дом', title: 'Аромасвеча с деревянным фитилём', note: 'Запахи: хвоя, пряный глинтвейн, ваниль или свежее бельё — для релакса после пар', price: 900 },
+      { type: 'category', category: 'Уход и красота', title: 'Набор зимнего антистресс-ухода', note: 'Бальзам для губ, питательный крем для рук или солевые бомбочки для ванны', price: 750 },
+      { type: 'category', category: 'Вкусняшки', title: 'Необычный чай, матча или какао', note: 'Листовой чай с ягодами/специями или вкусный какао с маршмеллоу', price: 600 },
+      { type: 'specific', category: 'Конкретный подарок', title: 'Тёплые пушистые носки для дома', note: 'Молочного, шоколадного или бордового цвета, чтобы уютно учить билеты', price: 550 },
+      { type: 'specific', category: 'Конкретный подарок', title: 'Гирлянда-роса на батарейках (тёплый свет)', note: 'Чтобы повесить над рабочим столом для зимней атмосферы', price: 450 },
+      { type: 'category', category: 'Книги и хобби', title: 'Книга по психологии или уютный роман', note: 'В мягкой обложке — почитать на каникулах без учёбы', price: 800 },
+    ];
+
+    // Пять участниц чата «Психологини» для первичного наполнения
+    const INITIAL_USERS = [
+      {
+        id: 'u1', order: 1, name: 'Варя', avatar: '🧸',
+        bio: 'Люблю зимний уют, тёплый чай, эстетичную канцелярию и всё в природных оттенках',
+        antiWish: 'Приторно-сладкие духи, сувенирные статуэтки, шоколад с изюмом',
+        hideBookingOnOwn: false,
+      },
+      {
+        id: 'u2', order: 2, name: 'Кира', avatar: '🦊',
+        bio: 'Фанатка необычных кружек, ароматических свечей и стильных мелочей для комнаты',
+        antiWish: 'Косметика для лица (чувствительная кожа), зелёный чай с жасмином',
+        hideBookingOnOwn: false,
+      },
+      {
+        id: 'u3', order: 3, name: 'Настя', avatar: '🦢',
+        bio: 'Обожаю красивые блокноты, пастельные оттенки, мягкие аксессуары и всё для релакса',
+        antiWish: 'Орехи (аллергия!), очень резкие запахи лаванды',
+        hideBookingOnOwn: false,
+      },
+      {
+        id: 'u4', order: 4, name: 'Даша', avatar: '🎀',
+        bio: 'Люблю уютные мелочи для дома, вкусный кофе/какао, маски для лица и милую канцелярию',
+        antiWish: 'Мягкие игрушки и календари с символом года',
+        hideBookingOnOwn: false,
+      },
+      {
+        id: 'u5', order: 5, name: 'Алиса', avatar: '🌙',
+        bio: 'Обожаю атмосферные книги, вкусняшки к чаю, нежные украшения и зимнюю эстетику',
+        antiWish: 'Слишком приторные свечи и резкий парфюм',
+        hideBookingOnOwn: false,
+      }
+    ];
+
+    const INITIAL_WISHES = [
+      // Варя (u1)
+      {
+        id: 'w1', userId: 'u1', type: 'category', category: 'Вайбовая кружка',
+        title: 'Вайбовая керамическая кружка',
+        note: 'Тёплого молочного, бежевого или зелёного оттенка, объём побольше — для чая за учёбой',
+        price: 850, link: '', bookedBy: null, purchased: false, createdAt: 1001
+      },
+      {
+        id: 'w2', userId: 'u1', type: 'category', category: 'Канцелярия',
+        title: 'Красивая канцелярия для конспектов',
+        note: 'Мягкие текстовыделители, тонкие чёрные ручки, эстетичные стикеры-закладки',
+        price: 600, link: '', bookedBy: null, purchased: false, createdAt: 1002
+      },
+      {
+        id: 'w3', userId: 'u1', type: 'specific', category: 'Конкретный подарок',
+        title: 'Аромасвеча с запахом хвои или печенья',
+        note: 'Желательно соевый воск в стеклянном стаканчике с крышкой',
+        price: 950, link: '', bookedBy: null, purchased: false, createdAt: 1003
+      },
+
+      // Кира (u2)
+      {
+        id: 'w4', userId: 'u2', type: 'category', category: 'Уют и дом',
+        title: 'Что-то для уюта на рабочий стол',
+        note: 'Подставка под кружку, мини-гирлянда или красивый подсвечник',
+        price: 750, link: '', bookedBy: null, purchased: false, createdAt: 1004
+      },
+      {
+        id: 'w5', userId: 'u2', type: 'category', category: 'Вкусняшки',
+        title: 'Набор зимних вкусняшек',
+        note: 'Вкусный какао, маршмеллоу, пряный чай или горький шоколад с апельсином',
+        price: 700, link: '', bookedBy: null, purchased: false, createdAt: 1005
+      },
+      {
+        id: 'w6', userId: 'u2', type: 'specific', category: 'Конкретный подарок',
+        title: 'Матовый крабик для волос',
+        note: 'Крупный, хорошо держит волосы — кофейного или черепахового цвета',
+        price: 500, link: '', bookedBy: null, purchased: false, createdAt: 1006
+      },
+
+      // Настя (u3)
+      {
+        id: 'w7', userId: 'u3', type: 'category', category: 'Канцелярия',
+        title: 'Эстетичный планер или тетрадь на кольцах',
+        note: 'Нежных пастельных оттенков, листы в точку или клетку',
+        price: 800, link: '', bookedBy: null, purchased: false, createdAt: 1007
+      },
+      {
+        id: 'w8', userId: 'u3', type: 'category', category: 'Уход и красота',
+        title: 'Зимний спа-набор для ванны',
+        note: 'Бомбочки, ароматная соль или нежный крем для рук (без лаванды)',
+        price: 900, link: '', bookedBy: null, purchased: false, createdAt: 1008
+      },
+      {
+        id: 'w9', userId: 'u3', type: 'specific', category: 'Конкретный подарок',
+        title: 'Шёлковая резинка-скранчи для волос',
+        note: 'Оттенка шампань, пыльной розы или тёмного шоколада',
+        price: 650, link: '', bookedBy: null, purchased: false, createdAt: 1009
+      },
+
+      // Даша (u4)
+      {
+        id: 'w10', userId: 'u4', type: 'category', category: 'Вайбовая кружка',
+        title: 'Милая кружка с принтом или надписью',
+        note: 'С котиками, бантиками или смешной фразой про учёбу и кофе',
+        price: 800, link: '', bookedBy: null, purchased: false, createdAt: 1010
+      },
+      {
+        id: 'w11', userId: 'u4', type: 'category', category: 'Уход и красота',
+        title: 'Бальзам для губ + тканевые маски',
+        note: 'С ягодным или ванильным ароматом, увлажняющие маски на зиму',
+        price: 850, link: '', bookedBy: null, purchased: false, createdAt: 1011
+      },
+      {
+        id: 'w12', userId: 'u4', type: 'category', category: 'Канцелярия',
+        title: 'Милый набор стикеров и ручек',
+        note: 'Пастельные цвета, гелевые ручки и небольшие блокнотики для заметок',
+        price: 550, link: '', bookedBy: null, purchased: false, createdAt: 1012
+      },
+
+      // Алиса (u5)
+      {
+        id: 'w13', userId: 'u5', type: 'category', category: 'Книги и хобби',
+        title: 'Атмосферная книга в мягкой обложке',
+        note: 'Детектив, триллер или тёплый роман на зимние каникулы',
+        price: 750, link: '', bookedBy: null, purchased: false, createdAt: 1013
+      },
+      {
+        id: 'w14', userId: 'u5', type: 'category', category: 'Аксессуары',
+        title: 'Нежные серьги или браслет',
+        note: 'Минималистичный стиль, серебристый или золотистый оттенок, луна/звёздочки',
+        price: 900, link: '', bookedBy: null, purchased: false, createdAt: 1014
+      },
+      {
+        id: 'w15', userId: 'u5', type: 'category', category: 'Вкусняшки',
+        title: 'Вкусный чай и необычные сладости',
+        note: 'Чай с бергамотом/ягодами, марципан или мягкий трюфель',
+        price: 650, link: '', bookedBy: null, purchased: false, createdAt: 1015
+      }
+    ];
+
+    // Колода новогодних психологических предсказаний для чата «Психологини»
+    const PSYCH_FORTUNES = [
+      {
+        author: 'З. Фрейд шепчет',
+        emoji: '🛋️',
+        title: 'Исполнение истинного желания',
+        text: 'В новом году твоё бессознательное наконец договорится с реальностью: всё, что ты давно хотела (и даже то, в чём стеснялась признаться), начнёт сбываться без лишнего напряжения.'
+      },
+      {
+        author: 'П. Я. Гальперин одобряет',
+        emoji: '🧭',
+        title: 'Идеальная ориентировка',
+        text: 'Твоя ориентировочная основа на 2027 год — строго III типа! Все сложные коллоквиумы, зачёты и жизненные задачи будут щёлкаться легко и с первого раза.'
+      },
+      {
+        author: 'А. Маслоу гарантирует',
+        emoji: '🏔️',
+        title: 'Вершина пирамиды и уют',
+        text: 'Базовые потребности в сне, вкусном кофе и душевном тепле закроются на 100%, а на вершине тебя ждёт мощный прилив вдохновения и гордости за себя.'
+      },
+      {
+        author: 'К. Г. Юнг предсказывает',
+        emoji: '🌙',
+        title: 'Красивая синхроничность',
+        text: 'Этой зимой тебя ждёт неожиданное «случайное» совпадение — нужная встреча, знак или подарок, который попадёт прямо в сердечко.'
+      },
+      {
+        author: 'В. С. Мерлин напоминает',
+        emoji: '🧩',
+        title: 'Твой уникальный стиль',
+        text: 'Не сравнивай свой темп с другими — твой индивидуальный стиль приведёт тебя к крутым результатам мягко, красиво и без выгорания.'
+      },
+      {
+        author: 'А. А. Ухтомский подсказывает',
+        emoji: '✨',
+        title: 'Доминанта радости',
+        text: 'В ближайшие месяцы в твоей коре закрепится устойчивая доминанта спокойствия: лишняя тревога будет просто тормозиться по закону отрицательной индукции!'
+      },
+      {
+        author: 'К. Роджерс обнимает',
+        emoji: '🤍',
+        title: 'Год безусловного принятия',
+        text: 'Рядом останутся только те люди, с которыми тепло, безопасно и можно быть настоящей — и девочки из «Психологинь» точно среди них.'
+      },
+      {
+        author: 'И. П. Павлов фиксирует',
+        emoji: '🔔',
+        title: 'Условный рефлекс на удачу',
+        text: 'Новый год выработает у тебя стойкий динамический стереотип: вкусный завтрак, удачные билеты на экзаменах и приятные сюрпризы каждый месяц.'
+      }
+    ];
+
+    // Теги для анонимной стены намёков и пожеланий
+    const NOTE_TAGS = [
+      { id: 'hint', label: 'Намёк на подарок', emoji: '🕵️‍♀️', badgeClass: 'bg-gold-soft text-amber-900 border-amber-200' },
+      { id: 'wish', label: 'Тёплый привет', emoji: '💌', badgeClass: 'bg-berry-soft text-berry border-rose-200' },
+      { id: 'support', label: 'Психо-поддержка', emoji: '🧠', badgeClass: 'bg-pine-soft text-pine border-pine/20' }
+    ];
+
+    const ANON_SIGNATURES = [
+      'Тайный Санта из «Психологинь»',
+      'Снегурочка под прикрытием',
+      'Анонимный Дед Мороз',
+      'Тайный эльф в белом халате',
+      'Инкогнито с подарком'
+    ];
+
+    const INITIAL_NOTES = [
+      {
+        id: 'n1',
+        tag: 'wish',
+        targetName: 'Все девочки',
+        text: 'Девочки, вы лучшие! Давайте закроем эту сессию без нервов и 23 декабря устроим самый уютный обмен подарками 🎄✨',
+        signature: 'Тайный Санта из «Психологинь»',
+        likes: 3,
+        createdAt: 2001
+      },
+      {
+        id: 'n2',
+        tag: 'hint',
+        targetName: 'Все девочки',
+        text: 'Небольшой спойлер: одной из вас 23 декабря достанется кое-что очень эстетичное и тёплое для зимних вечеров 🤫☕',
+        signature: 'Снегурочка под прикрытием',
+        likes: 2,
+        createdAt: 2002
+      }
+    ];
+
+    /**
+     * ============================================================================
+     * 2. СОСТОЯНИЕ ПРИЛОЖЕНИЯ И ПОДКЛЮЧЕНИЕ К ОБЛАЧНОМУ ХРАНИЛИЩУ
+     * ============================================================================
+     */
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'psychologii-santa-app';
+
+    // Конфигурация Firebase-проекта для работы сайта на Cloudflare Pages
+    const EXTERNAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyAe-xHeJTav1Df8aFX3DucxlHeZDQJrJkc",
+      authDomain: "santa-ed596.firebaseapp.com",
+      projectId: "santa-ed596",
+      storageBucket: "santa-ed596.firebasestorage.app",
+      messagingSenderId: "196970751474",
+      appId: "1:196970751474:web:774e7d65eeaf281765376b",
+      measurementId: "G-JBQ55ETPKM"
+    };
+
+    let db = null;
+    let auth = null;
+    let authUser = null;
+    let cloudEnabled = false;
+
+    const appState = {
+      currentUserId: 'u1',
+      activeTab: 'friends', // 'friends' | 'my-wishlist' | 'my-gifts' | 'interactive'
+      selectedFriendId: null,
+      snowEnabled: true,
+      soundEnabled: false,
+      loaded: false,
+      currentFortune: null,
+      selectedNoteTag: 'hint',
+      users: INITIAL_USERS.map(u => ({ ...u })),
+      wishes: INITIAL_WISHES.map(w => ({ ...w })),
+      notes: INITIAL_NOTES.map(n => ({ ...n })),
+    };
+
+    // Обновление бейджа статуса сохранения в шапке
+    function setSyncBadge(text, online = true) {
+      const pill = document.getElementById('sync-status-pill');
+      const label = document.getElementById('sync-status-text');
+      if (!pill || !label) return;
+      pill.classList.remove('hidden');
+      pill.classList.add('sm:inline-flex');
+      label.textContent = text;
+      const dot = pill.querySelector('span');
+      if (dot) {
+        dot.className = online
+          ? 'w-1.5 h-1.5 rounded-full bg-emerald-500'
+          : 'w-1.5 h-1.5 rounded-full bg-amber-500';
+      }
+    }
+
+    // Пути строго по правилу /artifacts/{appId}/public/data/{collectionName}
+    function getPublicCol(name) {
+      return collection(db, 'artifacts', appId, 'public', 'data', name);
+    }
+
+    function getPublicDoc(name, docId) {
+      return doc(db, 'artifacts', appId, 'public', 'data', name, docId);
+    }
+
+    function getPrivateSessionDoc() {
+      const uid = authUser?.uid;
+      return doc(db, 'artifacts', appId, 'users', uid, 'prefs', 'session');
+    }
+
+    // Первичная инициализация облачной базы (строго 1 раз на комнату)
+    async function seedCloudDataIfNeeded() {
+      if (!cloudEnabled || !authUser) return;
+      try {
+        const initRef = getPublicDoc('santa_meta', 'psychologii_v1');
+        const initSnap = await getDoc(initRef);
+        if (!initSnap.exists()) {
+          // Записываем 5 профилей девочек и стартовые пожелания с фиксированными ID
+          await Promise.all([
+            ...INITIAL_USERS.map(u => setDoc(getPublicDoc('santa_users', u.id), u)),
+            ...INITIAL_WISHES.map(w => setDoc(getPublicDoc('santa_wishes', w.id), w)),
+            setDoc(initRef, { initialized: true, chatName: 'Психологини', createdAt: Date.now() })
+          ]);
+        }
+
+        // Отдельный флаг для стартовых записей стены, чтобы подхватились и в уже созданной комнате
+        const notesInitRef = getPublicDoc('santa_meta', 'psychologii_notes_v1');
+        const notesInitSnap = await getDoc(notesInitRef);
+        if (!notesInitSnap.exists()) {
+          await Promise.all([
+            ...INITIAL_NOTES.map(n => setDoc(getPublicDoc('santa_notes', n.id), n)),
+            setDoc(notesInitRef, { initialized: true, createdAt: Date.now() })
+          ]);
+        }
+      } catch (err) {
+        console.error('Ошибка первичного наполнения:', err);
+      }
+    }
+
+    // Инициализация авторизации и подписок в реальном времени
+    async function initCloudStorage() {
+      try {
+        const configRaw = typeof __firebase_config !== 'undefined' ? __firebase_config : EXTERNAL_FIREBASE_CONFIG;
+        const firebaseConfig = typeof configRaw === 'string' ? JSON.parse(configRaw) : configRaw;
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        // ОБЯЗАТЕЛЬНО: сначала авторизация (приоритет custom token), затем запросы
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          authUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          authUser = cred.user;
+        }
+
+        if (!authUser) {
+          throw new Error('Не удалось выполнить вход для сохранения данных');
+        }
+
+        cloudEnabled = true;
+
+        // Загружаем сохранённый выбранный профиль для этого пользователя
+        try {
+          const sessionSnap = await getDoc(getPrivateSessionDoc());
+          if (sessionSnap.exists() && sessionSnap.data().selectedProfileId) {
+            appState.currentUserId = sessionSnap.data().selectedProfileId;
+          }
+        } catch (prefErr) {
+          console.warn('Не удалось прочитать настройки сессии:', prefErr);
+        }
+
+        // Проверяем, нужно ли создать стартовые 5 профилей чата «Психологини»
+        await seedCloudDataIfNeeded();
+
+        let usersReady = false;
+        let wishesReady = false;
+
+        // Простой запрос collection() без orderBy/where — сортировка в памяти JS
+        onSnapshot(
+          getPublicCol('santa_users'),
+          (snapshot) => {
+            const loadedUsers = [];
+            snapshot.forEach(docSnap => {
+              loadedUsers.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            if (loadedUsers.length > 0) {
+              loadedUsers.sort((a, b) => (a.order || 999) - (b.order || 999));
+              appState.users = loadedUsers;
+              if (!appState.users.some(u => u.id === appState.currentUserId)) {
+                appState.currentUserId = appState.users[0].id;
+              }
+            }
+            usersReady = true;
+            if (usersReady && wishesReady) {
+              appState.loaded = true;
+              setSyncBadge('Сохранено', true);
+              renderApp();
+            }
+          },
+          (error) => {
+            console.error('Ошибка синхронизации профилей:', error);
+            setSyncBadge('Ошибка связи', false);
+            showToast('Проблема с загрузкой профилей', 'warning');
+          }
+        );
+
+        onSnapshot(
+          getPublicCol('santa_wishes'),
+          (snapshot) => {
+            const loadedWishes = [];
+            snapshot.forEach(docSnap => {
+              loadedWishes.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            loadedWishes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            appState.wishes = loadedWishes;
+
+            wishesReady = true;
+            if (usersReady && wishesReady) {
+              appState.loaded = true;
+              setSyncBadge('Сохранено', true);
+              renderApp();
+            }
+          },
+          (error) => {
+            console.error('Ошибка синхронизации желаний:', error);
+            setSyncBadge('Ошибка связи', false);
+            showToast('Проблема с загрузкой вишлистов', 'warning');
+          }
+        );
+
+        // Синхронизация анонимной стены намёков и приветов
+        onSnapshot(
+          getPublicCol('santa_notes'),
+          (snapshot) => {
+            const loadedNotes = [];
+            snapshot.forEach(docSnap => {
+              loadedNotes.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            loadedNotes.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            appState.notes = loadedNotes;
+            if (appState.loaded && appState.activeTab === 'interactive') {
+              renderApp();
+            }
+          },
+          (error) => {
+            console.error('Ошибка синхронизации стены приветов:', error);
+          }
+        );
+      } catch (err) {
+        console.error('Ошибка инициализации хранилища:', err);
+        cloudEnabled = false;
+        appState.loaded = true;
+        const errCode = err?.code || '';
+        if (errCode === 'auth/operation-not-allowed' || errCode === 'auth/configuration-not-found') {
+          setSyncBadge('Включи Anonymous', false);
+          showToast('Включи Anonymous в Firebase → Authentication', 'warning');
+        } else {
+          setSyncBadge('Офлайн-режим', false);
+        }
+        renderApp();
+      }
+    }
+
+    // Сохранение выбранного профиля в приватном документе пользователя
+    async function saveSelectedProfilePreference(profileId) {
+      if (!cloudEnabled || !authUser) return;
+      try {
+        await setDoc(getPrivateSessionDoc(), {
+          selectedProfileId: profileId,
+          updatedAt: Date.now()
+        }, { merge: true });
+      } catch (err) {
+        console.warn('Не удалось сохранить выбранный профиль:', err);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 3. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (УТИЛИТЫ, ЗВУК, УВЕДОМЛЕНИЯ, МОДАЛКИ)
+     * ============================================================================
+     */
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getCurrentUser() {
+      return appState.users.find(u => u.id === appState.currentUserId) || appState.users[0];
+    }
+
+    function getCategoryMeta(catName) {
+      return CATEGORIES.find(c => c.id === catName) || CATEGORIES[CATEGORIES.length - 1];
+    }
+
+    function getMyBookingForFriend(friendId) {
+      return appState.wishes.find(w => w.userId === friendId && w.bookedBy === appState.currentUserId) || null;
+    }
+
+    async function playFestiveChime(type = 'book') {
+      if (!appState.soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        await Tone.start();
+        const synth = new Tone.Synth({
+          oscillator: { type: 'sine' },
+          envelope: { attack: 0.01, decay: 0.25, sustain: 0.05, release: 0.6 }
+        }).toDestination();
+        synth.volume.value = -14;
+
+        const now = Tone.now();
+        if (type === 'book') {
+          synth.triggerAttackRelease('E5', '16n', now);
+          synth.triggerAttackRelease('G#5', '16n', now + 0.09);
+          synth.triggerAttackRelease('B5', '8n', now + 0.18);
+        } else {
+          synth.triggerAttackRelease('A4', '16n', now);
+        }
+      } catch (err) {
+        console.warn('Звук недоступен:', err);
+      }
+    }
+
+    function showToast(message, variant = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-pine text-cream border-pine-light',
+        info: 'bg-white text-ink border-stone-200',
+        warning: 'bg-gold-soft text-amber-950 border-amber-300',
+      };
+      const icons = {
+        success: 'fa-circle-check text-gold',
+        info: 'fa-sparkles text-pine',
+        warning: 'fa-triangle-exclamation text-amber-600',
+      };
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-lg text-sm font-medium animate-fade-up ${colors[variant] || colors.info}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[variant] || icons.info} text-base shrink-0"></i>
+        <span class="leading-snug">${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.25s, transform 0.25s';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    function openModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    /**
+     * Склонение слов для таймера (день / дня / дней и т.д.)
+     */
+    function declOfNum(n, forms) {
+      const abs = Math.abs(n) % 100;
+      const n1 = abs % 10;
+      if (abs > 10 && abs < 20) return forms[2];
+      if (n1 > 1 && n1 < 5) return forms[1];
+      if (n1 === 1) return forms[0];
+      return forms[2];
+    }
+
+    /**
+     * Живой таймер обратного отсчёта до 23 декабря
+     */
+    function updateCountdown() {
+      const now = new Date();
+      let targetYear = now.getFullYear();
+      const targetStart = new Date(targetYear, 11, 23, 0, 0, 0); // 23 декабря 00:00
+      const targetEnd = new Date(targetYear, 11, 23, 23, 59, 59);
+
+      const titleEl = document.getElementById('countdown-title');
+      const subEl = document.getElementById('countdown-subtitle');
+      const boxesEl = document.getElementById('countdown-boxes');
+      if (!titleEl || !boxesEl) return;
+
+      // Если сегодня именно 23 декабря — показываем праздничное состояние
+      if (now >= targetStart && now <= targetEnd) {
+        titleEl.textContent = '🎉 Сегодня 23 декабря — день обмена подарками!';
+        subEl.textContent = 'Пора вручать тайные сюрпризы и раскрывать всех Сант ✨';
+        document.getElementById('cd-days').textContent = '00';
+        document.getElementById('cd-hours').textContent = '00';
+        document.getElementById('cd-mins').textContent = '00';
+        document.getElementById('cd-secs').textContent = '00';
+        return;
+      }
+
+      // Если 23 декабря уже прошло в этом году, считаем до следующего года
+      let target = targetStart;
+      if (now > targetEnd) {
+        target = new Date(targetYear + 1, 11, 23, 0, 0, 0);
+      }
+
+      const diffMs = Math.max(0, target.getTime() - now.getTime());
+      const totalSec = Math.floor(diffMs / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hours = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+
+      document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+
+      document.getElementById('cd-days-label').textContent = declOfNum(days, ['день', 'дня', 'дней']);
+      document.getElementById('cd-hours-label').textContent = declOfNum(hours, ['час', 'часа', 'часов']);
+      document.getElementById('cd-mins-label').textContent = declOfNum(mins, ['минута', 'минуты', 'минут']);
+      document.getElementById('cd-secs-label').textContent = declOfNum(secs, ['секунда', 'секунды', 'секунд']);
+    }
+
+    function startCountdownTimer() {
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+    }
+
+    /**
+     * ============================================================================
+     * 4. АНИМАЦИЯ СНЕГОПАДА И КОНФЕТТИ НА АДАПТИВНОМ CANVAS
+     * ============================================================================
+     */
+    const canvas = document.getElementById('effects-canvas');
+    const ctx = canvas.getContext('2d');
+    let snowflakes = [];
+    let confettiParticles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      initSnowflakes();
+    }
+
+    function initSnowflakes() {
+      const count = Math.min(48, Math.floor(window.innerWidth / 28));
+      snowflakes = Array.from({ length: count }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 2.5 + 1.2,
+        speedY: Math.random() * 0.65 + 0.25,
+        drift: Math.random() * 0.6 - 0.3,
+        opacity: Math.random() * 0.45 + 0.2,
+      }));
+    }
+
+    function triggerConfettiBurst() {
+      const palette = ['#1D3C32', '#B83B48', '#C6923A', '#E8B243', '#3D7A63'];
+      const originX = canvas.width / 2;
+      const originY = canvas.height * 0.42;
+
+      for (let i = 0; i < 42; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = Math.random() * 6 + 2.5;
+        confettiParticles.push({
+          x: originX,
+          y: originY,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 3.5,
+          size: Math.random() * 6 + 4,
+          color: palette[Math.floor(Math.random() * palette.length)],
+          rotation: Math.random() * 360,
+          rotSpeed: Math.random() * 8 - 4,
+          life: 1.0,
+        });
+      }
+    }
+
+    function animateEffects() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      if (appState.snowEnabled) {
+        for (const f of snowflakes) {
+          f.y += f.speedY;
+          f.x += Math.sin(f.y * 0.015) * 0.35 + f.drift;
+          if (f.y > canvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * canvas.width;
+          }
+          if (f.x > canvas.width + 6) f.x = -6;
+          if (f.x < -6) f.x = canvas.width + 6;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(198, 178, 146, ${f.opacity})`;
+          ctx.fill();
+        }
+      }
+
+      for (let i = confettiParticles.length - 1; i >= 0; i--) {
+        const p = confettiParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.16;
+        p.rotation += p.rotSpeed;
+        p.life -= 0.015;
+
+        if (p.life <= 0) {
+          confettiParticles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(animateEffects);
+    }
+
+    /**
+     * ============================================================================
+     * 5. ОСНОВНОЙ РЕНДЕР ИНТЕРФЕЙСА
+     * ============================================================================
+     */
+    function renderApp() {
+      try {
+        const me = getCurrentUser();
+        if (!me) return;
+
+        const otherUsers = appState.users.filter(u => u.id !== me.id);
+        const myBookings = appState.wishes.filter(w => w.bookedBy === me.id);
+
+        // Обновляем шапку и баннер
+        document.getElementById('header-avatar').textContent = me.avatar;
+        document.getElementById('header-username').textContent = me.name;
+        document.getElementById('hero-greeting').textContent = `Привет, ${me.name}! Выбирай тайные подарки ✨`;
+        document.getElementById('hero-members-count').textContent = `${appState.users.length} участниц`;
+        document.getElementById('hero-progress-text').textContent = `${myBookings.length} из ${otherUsers.length} подруг`;
+
+        // Бейджи количества броней
+        const badges = [
+          document.getElementById('desktop-gifts-badge'),
+          document.getElementById('mobile-gifts-badge')
+        ];
+        badges.forEach(badge => {
+          if (myBookings.length > 0) {
+            badge.textContent = myBookings.length;
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        });
+
+        // Подсветка активных вкладок
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === appState.activeTab;
+          btn.className = `nav-tab-btn px-4 py-2 rounded-xl text-sm font-medium transition-all flex items-center gap-2 ${
+            isActive ? 'bg-white text-pine shadow-xs' : 'text-stone-600 hover:text-pine'
+          }`;
+        });
+
+        document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === appState.activeTab;
+          btn.className = `mobile-tab-btn flex flex-col items-center justify-center py-1.5 px-2.5 rounded-2xl text-[11px] font-medium transition relative ${
+            isActive ? 'text-pine bg-pine-soft' : 'text-stone-400 hover:text-pine'
+          }`;
+        });
+
+        const container = document.getElementById('app-content');
+        if (appState.activeTab === 'friends') {
+          if (appState.selectedFriendId) {
+            renderFriendDetail(container, appState.selectedFriendId);
+          } else {
+            renderFriendsList(container, otherUsers);
+          }
+        } else if (appState.activeTab === 'my-wishlist') {
+          renderMyWishlist(container, me);
+        } else if (appState.activeTab === 'my-gifts') {
+          renderMyGifts(container, myBookings);
+        } else if (appState.activeTab === 'interactive') {
+          renderInteractiveTab(container, me);
+        }
+      } catch (error) {
+        console.error('Ошибка отрисовки интерфейса:', error);
+        showToast('Произошла ошибка при обновлении экрана', 'warning');
+      }
+    }
+
+    /**
+     * ---------- ЭКРАН 1А: СПИСОК ДЕВОЧЕК ИЗ ЧАТА «ПСИХОЛОГИНИ» ----------
+     */
+    function renderFriendsList(container, otherUsers) {
+      const cardsHtml = otherUsers.map(friend => {
+        const friendWishes = appState.wishes.filter(w => w.userId === friend.id);
+        const freeCount = friendWishes.filter(w => !w.bookedBy).length;
+        const myBooking = getMyBookingForFriend(friend.id);
+
+        return `
+          <div onclick="openFriendProfile('${friend.id}')"
+            class="group cursor-pointer bg-white rounded-3xl p-5 border ${myBooking ? 'border-pine/40 ring-1 ring-pine/15' : 'border-stone-200/90'} shadow-card hover:shadow-soft hover:-translate-y-0.5 transition-all flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-start justify-between gap-3 mb-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-12 h-12 rounded-2xl bg-parchment border border-stone-200 flex items-center justify-center text-2xl shrink-0">
+                    ${friend.avatar}
+                  </div>
+                  <div>
+                    <h3 class="font-serif text-2xl font-bold text-ink group-hover:text-pine transition leading-tight">
+                      ${escapeHtml(friend.name)}
+                    </h3>
+                    <span class="text-xs text-stone-500">
+                      ${friendWishes.length} пожеланий • <span class="${freeCount > 0 ? 'text-pine font-semibold' : 'text-stone-400'}">${freeCount} свободно</span>
+                    </span>
+                  </div>
+                </div>
+
+                ${myBooking
+                  ? `<span class="px-2.5 py-1 rounded-full bg-pine-soft text-pine text-xs font-semibold flex items-center gap-1 shrink-0">
+                      <i class="fa-solid fa-check text-[10px]"></i> Выбрано
+                    </span>`
+                  : `<span class="px-2.5 py-1 rounded-full bg-gold-soft text-amber-800 text-xs font-semibold shrink-0">
+                      Ждёт Санту
+                    </span>`
+                }
+              </div>
+
+              <p class="text-sm text-stone-600 line-clamp-2 leading-relaxed mb-3">
+                ${escapeHtml(friend.bio || 'Пожелания и категории уже внутри профиля!')}
+              </p>
+
+              <div class="flex flex-wrap gap-1.5">
+                ${friendWishes.slice(0, 3).map(w => {
+                  const meta = getCategoryMeta(w.category);
+                  const isMine = w.bookedBy === appState.currentUserId;
+                  const isTaken = w.bookedBy && !isMine;
+                  return `
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs border ${
+                      isMine ? 'bg-pine text-cream border-pine font-medium'
+                      : isTaken ? 'bg-stone-100 text-stone-400 border-stone-200 line-through'
+                      : 'bg-cream text-stone-700 border-stone-200'
+                    }">
+                      <span>${meta.emoji}</span>
+                      <span class="truncate max-w-[130px]">${escapeHtml(w.category === 'Конкретный подарок' ? w.title : w.category)}</span>
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-stone-100 flex items-center justify-between text-sm font-semibold text-pine">
+              <span>${myBooking ? 'Посмотреть или сменить бронь' : 'Открыть вишлист'}</span>
+              <i class="fa-solid fa-arrow-right text-xs group-hover:translate-x-1 transition-transform"></i>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Девочки из «Психологинь»</h3>
+            <p class="text-xs sm:text-sm text-stone-500">Выбирай подругу и тайно бронируй 1 категорию или конкретный подарок</p>
+          </div>
+          <button onclick="openAddUserModal()" class="px-4 py-2.5 rounded-2xl bg-white border border-stone-200 hover:border-pine text-pine text-sm font-semibold shadow-xs transition flex items-center gap-2">
+            <i class="fa-solid fa-user-plus text-xs"></i> Добавить участницу
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${cardsHtml}
+        </div>
+      `;
+    }
+
+    /**
+     * ---------- ЭКРАН 1Б: ДЕТАЛЬНЫЙ ПРОФИЛЬ ПОДРУГИ И ТАЙНАЯ БРОНЬ ----------
+     */
+    function renderFriendDetail(container, friendId) {
+      const friend = appState.users.find(u => u.id === friendId);
+      if (!friend) {
+        appState.selectedFriendId = null;
+        renderApp();
+        return;
+      }
+
+      const friendWishes = appState.wishes.filter(w => w.userId === friend.id);
+      const myBooking = getMyBookingForFriend(friend.id);
+
+      const wishesHtml = friendWishes.length === 0
+        ? `<div class="bg-white rounded-3xl p-8 text-center border border-stone-200 text-stone-500 text-sm">
+            ${escapeHtml(friend.name)} пока не добавила пожеланий 🎄
+          </div>`
+        : friendWishes.map(w => {
+          const meta = getCategoryMeta(w.category);
+          const isMine = w.bookedBy === appState.currentUserId;
+          const isTakenByOther = Boolean(w.bookedBy && !isMine);
+
+          return `
+            <div class="rounded-3xl p-5 border transition-all ${
+              isMine
+                ? 'bg-pine-soft/75 border-pine/40 shadow-card'
+                : isTakenByOther
+                  ? 'bg-stone-100/80 border-stone-200/80 opacity-80'
+                  : 'bg-white border-stone-200 shadow-card'
+            }">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div class="flex-1 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2 mb-2">
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border ${meta.badgeClass}">
+                      <span>${meta.emoji}</span>
+                      <span>${escapeHtml(w.category)}</span>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-xl text-xs font-medium bg-parchment text-stone-600">
+                      ${w.type === 'category' ? 'Категория-вайб' : 'Конкретный подарок'}
+                    </span>
+                    <span class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-white border border-stone-200 text-pine">
+                      до ${w.price} ₽
+                    </span>
+                  </div>
+
+                  <h4 class="text-lg font-bold text-ink ${isTakenByOther ? 'line-through text-stone-500' : ''}">
+                    ${escapeHtml(w.title)}
+                  </h4>
+
+                  ${w.note ? `<p class="text-sm text-stone-600 mt-1.5 leading-relaxed">${escapeHtml(w.note)}</p>` : ''}
+
+                  ${w.link ? `
+                    <a href="${escapeHtml(w.link)}" target="_blank" rel="noopener noreferrer"
+                      class="inline-flex items-center gap-1.5 text-xs font-semibold text-pine hover:underline mt-2.5">
+                      <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i> Посмотреть пример / ссылку
+                    </a>
+                  ` : ''}
+                </div>
+
+                <!-- Блок кнопки бронирования (чужие имена никогда не отображаются) -->
+                <div class="sm:w-52 shrink-0 flex flex-col justify-center">
+                  ${isMine ? `
+                    <div class="text-center mb-2 px-3 py-1.5 rounded-xl bg-pine text-cream text-xs font-semibold flex items-center justify-center gap-1.5">
+                      <i class="fa-solid fa-user-secret"></i> Твоя тайная бронь
+                    </div>
+                    <button onclick="cancelBooking('${w.id}')"
+                      class="w-full py-2.5 px-4 rounded-2xl bg-white border border-berry/40 text-berry hover:bg-berry-soft text-xs font-semibold transition">
+                      Снять бронь
+                    </button>
+                  ` : isTakenByOther ? `
+                    <div class="w-full py-3 px-4 rounded-2xl bg-stone-200/80 text-stone-500 text-xs font-semibold text-center flex items-center justify-center gap-1.5">
+                      <i class="fa-solid fa-lock"></i> Уже занято тайно
+                    </div>
+                    <p class="text-[11px] text-stone-400 text-center mt-1.5">Кем именно — секрет 🤫</p>
+                  ` : `
+                    <button onclick="handleBookWish('${w.id}')"
+                      class="w-full py-3 px-4 rounded-2xl ${myBooking ? 'bg-white border-2 border-pine text-pine hover:bg-pine-soft' : 'bg-pine text-cream hover:bg-pine-light shadow-sm'} text-sm font-semibold transition flex items-center justify-center gap-2">
+                      <i class="fa-solid fa-gift text-xs"></i>
+                      <span>${myBooking ? 'Выбрать вместо текущей' : 'Забронировать тайно'}</span>
+                    </button>
+                  `}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      container.innerHTML = `
+        <button onclick="closeFriendProfile()" class="mb-4 inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-stone-200 text-sm font-medium text-stone-600 hover:text-pine hover:border-pine/40 transition">
+          <i class="fa-solid fa-arrow-left text-xs"></i> Назад ко всем девочкам
+        </button>
+
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200 shadow-card mb-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-3xl bg-parchment border border-stone-200 flex items-center justify-center text-3xl shrink-0">
+                ${friend.avatar}
+              </div>
+              <div>
+                <h3 class="font-serif text-3xl font-bold text-ink leading-tight">${escapeHtml(friend.name)}</h3>
+                <p class="text-sm text-stone-600 mt-1">${escapeHtml(friend.bio || '')}</p>
+              </div>
+            </div>
+            ${myBooking ? `
+              <div class="px-4 py-2.5 rounded-2xl bg-pine-soft border border-pine/25 text-pine text-xs font-semibold shrink-0">
+                ✨ Ты уже забронировала 1 подарок для ${escapeHtml(friend.name)}
+              </div>
+            ` : `
+              <div class="px-4 py-2.5 rounded-2xl bg-gold-soft border border-amber-200 text-amber-900 text-xs font-semibold shrink-0">
+                🎁 Можно выбрать 1 категорию
+              </div>
+            `}
+          </div>
+
+          ${friend.antiWish ? `
+            <div class="mt-4 p-3.5 rounded-2xl bg-berry-soft/75 border border-rose-200/80 flex items-start gap-2.5">
+              <i class="fa-solid fa-ban text-berry mt-0.5 text-sm shrink-0"></i>
+              <div class="text-xs sm:text-sm text-rose-950">
+                <span class="font-semibold">Анти-вишлист (лучше не дарить):</span>
+                <span>${escapeHtml(friend.antiWish)}</span>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="flex flex-col gap-3.5">
+          ${wishesHtml}
+        </div>
+      `;
+    }
+
+    /**
+     * ---------- ЭКРАН 2: МОЙ ВИШЛИСТ ----------
+     */
+    function renderMyWishlist(container, me) {
+      const myWishes = appState.wishes.filter(w => w.userId === me.id);
+
+      const wishesHtml = myWishes.length === 0
+        ? `<div class="bg-white rounded-3xl p-10 text-center border border-dashed border-stone-300">
+            <div class="text-4xl mb-3">✨</div>
+            <h4 class="font-serif text-2xl font-bold text-pine mb-1">Твой вишлист пока пуст</h4>
+            <p class="text-sm text-stone-500 mb-5">Добавь любимые категории (канцелярия, кружка, уют) или конкретные желания до 1000 ₽.</p>
+            <button onclick="openWishFormModal()" class="px-5 py-3 rounded-2xl bg-pine text-cream text-sm font-semibold hover:bg-pine-light transition">
+              + Добавить первое желание
+            </button>
+          </div>`
+        : myWishes.map(w => {
+          const meta = getCategoryMeta(w.category);
+          const isBooked = Boolean(w.bookedBy);
+
+          return `
+            <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-card flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold border ${meta.badgeClass}">
+                    <span>${meta.emoji}</span>
+                    <span>${escapeHtml(w.category)}</span>
+                  </span>
+                  <span class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-parchment text-pine">
+                    до ${w.price} ₽
+                  </span>
+
+                  ${!me.hideBookingOnOwn && isBooked ? `
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-semibold bg-pine-soft text-pine border border-pine/20">
+                      <i class="fa-solid fa-user-secret text-[11px]"></i> Кто-то забронировал 🤫
+                    </span>
+                  ` : ''}
+                </div>
+
+                <h4 class="text-lg font-bold text-ink">${escapeHtml(w.title)}</h4>
+                ${w.note ? `<p class="text-sm text-stone-600 mt-1 leading-relaxed">${escapeHtml(w.note)}</p>` : ''}
+                ${w.link ? `
+                  <a href="${escapeHtml(w.link)}" target="_blank" rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1.5 text-xs font-semibold text-pine hover:underline mt-2">
+                    <i class="fa-solid fa-link text-[10px]"></i> Прикреплённая ссылка
+                  </a>
+                ` : ''}
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <button onclick="openWishFormModal('${w.id}')" title="Редактировать"
+                  class="px-3.5 py-2.5 rounded-xl bg-parchment hover:bg-stone-200 text-stone-700 text-xs font-semibold transition flex items-center gap-1.5">
+                  <i class="fa-regular fa-pen-to-square"></i> Изменить
+                </button>
+                <button onclick="confirmDeleteWish('${w.id}')" title="Удалить"
+                  class="w-10 h-10 rounded-xl bg-berry-soft/70 hover:bg-berry-soft text-berry transition flex items-center justify-center">
+                  <i class="fa-regular fa-trash-can text-sm"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      container.innerHTML = `
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200 shadow-card mb-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-3xl bg-parchment border border-stone-200 flex items-center justify-center text-3xl shrink-0">
+                ${me.avatar}
+              </div>
+              <div>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-serif text-3xl font-bold text-ink leading-tight">${escapeHtml(me.name)}</h3>
+                  <span class="px-2 py-0.5 rounded-lg bg-pine-soft text-pine text-[11px] font-semibold">Это ты</span>
+                </div>
+                <p class="text-sm text-stone-600 mt-1">${escapeHtml(me.bio || 'Расскажи девочкам про свой вайб и любимые цвета!')}</p>
+              </div>
+            </div>
+
+            <button onclick="openEditProfileModal()"
+              class="px-4 py-2.5 rounded-2xl bg-parchment hover:bg-stone-200 text-ink text-sm font-semibold transition flex items-center justify-center gap-2 shrink-0">
+              <i class="fa-solid fa-sliders text-xs"></i> Настроить профиль
+            </button>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-stone-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="text-xs sm:text-sm text-stone-600">
+              <span class="font-semibold text-berry"><i class="fa-solid fa-ban mr-1"></i>Анти-вишлист:</span>
+              <span>${escapeHtml(me.antiWish || 'Не указан')}</span>
+            </div>
+
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none shrink-0">
+              <input type="checkbox" ${me.hideBookingOnOwn ? 'checked' : ''} onchange="toggleOwnPrivacy(this.checked)"
+                class="w-4 h-4 rounded accent-pine cursor-pointer">
+              <span class="text-xs font-medium text-stone-600">Скрывать даже значок «Забронировано»</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Мои пожелания (${myWishes.length})</h3>
+            <p class="text-xs sm:text-sm text-stone-500">Девочки увидят эти категории, а ты никогда не узнаешь, кто что выбрал</p>
+          </div>
+          <button onclick="openWishFormModal()"
+            class="px-5 py-3 rounded-2xl bg-pine hover:bg-pine-light text-cream text-sm font-semibold shadow-sm transition flex items-center gap-2">
+            <i class="fa-solid fa-plus text-xs"></i> Добавить пожелание
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-3.5">
+          ${wishesHtml}
+        </div>
+      `;
+    }
+
+    /**
+     * ---------- ЭКРАН 3: МОИ ТАЙНЫЕ ПОДАРКИ ----------
+     */
+    function renderMyGifts(container, myBookings) {
+      const totalEstimated = myBookings.reduce((sum, item) => sum + (Number(item.price) || 0), 0);
+      const boughtCount = myBookings.filter(item => item.purchased).length;
+
+      if (myBookings.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-10 text-center border border-stone-200 shadow-card">
+            <div class="text-5xl mb-3">🤫</div>
+            <h3 class="font-serif text-3xl font-bold text-pine mb-2">Секретный список пока пуст</h3>
+            <p class="text-sm text-stone-500 max-w-md mx-auto mb-6">
+              Зайди во вкладку «Девочки», выбери по одной категории у каждой подруги — и все твои тайные подарки соберутся здесь как удобный чек-лист покупок!
+            </p>
+            <button onclick="switchTab('friends')" class="px-5 py-3 rounded-2xl bg-pine text-cream text-sm font-semibold hover:bg-pine-light transition">
+              Перейти к вишлистам подруг
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const itemsHtml = myBookings.map(w => {
+        const recipient = appState.users.find(u => u.id === w.userId);
+        const meta = getCategoryMeta(w.category);
+        return `
+          <div class="bg-white rounded-3xl p-5 border ${w.purchased ? 'border-pine/30 bg-pine-soft/30' : 'border-stone-200'} shadow-card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5 flex-1 min-w-0">
+              <button onclick="togglePurchased('${w.id}')" title="Отметить как купленный"
+                class="mt-1 w-7 h-7 rounded-xl border-2 flex items-center justify-center shrink-0 transition ${
+                  w.purchased ? 'bg-pine border-pine text-white' : 'border-stone-300 bg-white hover:border-pine'
+                }">
+                ${w.purchased ? '<i class="fa-solid fa-check text-xs"></i>' : ''}
+              </button>
+
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="inline-flex items-center gap-1.5 text-sm font-bold text-pine">
+                    <span>${recipient ? recipient.avatar : '🎁'}</span>
+                    <span>Для: ${escapeHtml(recipient ? recipient.name : 'Подруги')}</span>
+                  </span>
+                  <span class="px-2 py-0.5 rounded-lg text-xs font-medium border ${meta.badgeClass}">
+                    ${meta.emoji} ${escapeHtml(w.category)}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-lg text-xs font-semibold bg-parchment text-stone-700">
+                    до ${w.price} ₽
+                  </span>
+                </div>
+
+                <h4 class="text-base font-bold text-ink ${w.purchased ? 'line-through text-stone-400' : ''}">
+                  ${escapeHtml(w.title)}
+                </h4>
+
+                ${w.note ? `<p class="text-xs sm:text-sm text-stone-600 mt-1">${escapeHtml(w.note)}</p>` : ''}
+
+                ${recipient && recipient.antiWish ? `
+                  <p class="text-xs text-berry mt-2">
+                    <i class="fa-solid fa-circle-exclamation mr-1"></i>Помни, не дарить: ${escapeHtml(recipient.antiWish)}
+                  </p>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+              <span class="text-xs font-semibold ${w.purchased ? 'text-pine' : 'text-amber-700'}">
+                ${w.purchased ? '🎀 Куплено и готово' : '🛒 В планах купить'}
+              </span>
+              <button onclick="cancelBooking('${w.id}')" class="text-xs font-medium text-stone-400 hover:text-berry transition underline">
+                Снять бронь
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-6">
+          <div class="bg-white rounded-3xl p-4 border border-stone-200 shadow-card">
+            <span class="text-xs text-stone-500 block">Забронировано</span>
+            <span class="font-serif text-3xl font-bold text-pine">${myBookings.length} шт.</span>
+          </div>
+          <div class="bg-white rounded-3xl p-4 border border-stone-200 shadow-card">
+            <span class="text-xs text-stone-500 block">Куплено и упаковано</span>
+            <span class="font-serif text-3xl font-bold text-pine">${boughtCount} / ${myBookings.length}</span>
+          </div>
+          <div class="bg-white rounded-3xl p-4 border border-stone-200 shadow-card">
+            <span class="text-xs text-stone-500 block">Ориентировочный бюджет</span>
+            <span class="font-serif text-3xl font-bold text-berry">~ ${totalEstimated.toLocaleString('ru-RU')} ₽</span>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <h3 class="font-serif text-2xl sm:text-3xl font-bold text-ink">Твой секретный список покупок</h3>
+          <p class="text-xs sm:text-sm text-stone-500">Эту вкладку видишь только ты. Все отметки автоматически сохраняются!</p>
+        </div>
+
+        <div class="flex flex-col gap-3.5">
+          ${itemsHtml}
+        </div>
+      `;
+    }
+
+    /**
+     * ---------- ЭКРАН 4: НОВОГОДНИЙ ИНТЕРАКТИВ ЧАТА «ПСИХОЛОГИНИ» ----------
+     */
+    function renderInteractiveTab(container, me) {
+      const fortune = appState.currentFortune;
+
+      const tagButtonsHtml = NOTE_TAGS.map(t => {
+        const active = appState.selectedNoteTag === t.id;
+        return `
+          <button type="button" onclick="selectNoteTag('${t.id}')"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${
+              active ? 'bg-pine text-cream border-pine' : 'bg-white text-stone-600 border-stone-200 hover:border-pine/50'
+            }">
+            <span>${t.emoji}</span>
+            <span>${t.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      const targetOptionsHtml = `
+        <option value="Все девочки">🎄 Для всех девочек чата</option>
+        ${appState.users.map(u => `<option value="${escapeHtml(u.name)}">${u.avatar} Для ${escapeHtml(u.name)}</option>`).join('')}
+      `;
+
+      const notesHtml = appState.notes.length === 0
+        ? `<div class="bg-white rounded-3xl p-8 text-center border border-dashed border-stone-300 text-stone-500 text-sm">
+            Пока тихо... Оставь первый анонимный намёк на подарок или тёплый привет! ✨
+          </div>`
+        : appState.notes.map(n => {
+          const tagMeta = NOTE_TAGS.find(t => t.id === n.tag) || NOTE_TAGS[0];
+          return `
+            <div class="bg-white rounded-3xl p-5 border border-stone-200 shadow-card flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-xs font-semibold border ${tagMeta.badgeClass}">
+                      <span>${tagMeta.emoji}</span>
+                      <span>${tagMeta.label}</span>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-xl text-xs font-medium bg-parchment text-stone-700">
+                      Кому: <strong>${escapeHtml(n.targetName || 'Все девочки')}</strong>
+                    </span>
+                  </div>
+                </div>
+                <p class="text-sm sm:text-base text-ink leading-relaxed">
+                  ${escapeHtml(n.text)}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-stone-100 flex items-center justify-between gap-3">
+                <span class="text-xs text-stone-400 font-medium flex items-center gap-1.5">
+                  <i class="fa-solid fa-user-secret text-[11px] text-pine/60"></i>
+                  ${escapeHtml(n.signature || 'Тайный Санта')}
+                </span>
+                <button onclick="likeNote('${n.id}')"
+                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-berry-soft/70 hover:bg-berry-soft text-berry text-xs font-semibold transition active:scale-95">
+                  <i class="fa-solid fa-heart text-[11px]"></i>
+                  <span>${Number(n.likes) || 0}</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Блок 1: Колода новогодних психологических предсказаний -->
+          <div class="lg:col-span-5 bg-white rounded-3xl p-5 sm:p-6 border border-stone-200 shadow-card">
+            <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gold mb-1.5">
+              <i class="fa-solid fa-sparkles"></i>
+              <span>Метафорическая карта на 2027</span>
+            </div>
+            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-pine leading-tight mb-2">
+              Предсказание от классиков психологии
+            </h3>
+            <p class="text-xs sm:text-sm text-stone-500 mb-5 leading-relaxed">
+              Нажми на карту, чтобы вытянуть личное новогоднее послание для ${escapeHtml(me.name)} — с конфетти и лёгкой самоиронией ✨
+            </p>
+
+            ${fortune ? `
+              <div class="animate-card-pop rounded-3xl p-5 bg-gradient-to-br from-pine to-pine-light text-cream border border-pine-light shadow-soft mb-4 relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-gold/20 blur-xl pointer-events-none"></div>
+                <div class="flex items-center justify-between gap-2 mb-3 relative z-10">
+                  <span class="px-2.5 py-1 rounded-full bg-white/15 text-gold-soft text-xs font-semibold">
+                    ${escapeHtml(fortune.author)}
+                  </span>
+                  <span class="text-2xl">${fortune.emoji}</span>
+                </div>
+                <h4 class="font-serif text-2xl font-bold text-white mb-2 relative z-10">
+                  ${escapeHtml(fortune.title)}
+                </h4>
+                <p class="text-sm text-cream/90 leading-relaxed relative z-10">
+                  ${escapeHtml(fortune.text)}
+                </p>
+              </div>
+            ` : `
+              <div onclick="drawFortune()"
+                class="cursor-pointer group rounded-3xl p-7 bg-parchment/80 hover:bg-parchment border-2 border-dashed border-gold/50 text-center transition mb-4">
+                <div class="text-4xl mb-2 group-hover:scale-110 transition-transform">🔮</div>
+                <p class="font-serif text-2xl font-bold text-pine mb-1">Вытянуть карту года</p>
+                <p class="text-xs text-stone-500">Коснись карты, чтобы узнать послание от Фрейда, Юнга или Гальперина</p>
+              </div>
+            `}
+
+            <button onclick="drawFortune()"
+              class="w-full py-3.5 px-5 rounded-2xl bg-pine hover:bg-pine-light text-cream text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-shuffle text-xs"></i>
+              <span>${fortune ? 'Вытянуть другую карту' : 'Получить предсказание ✨'}</span>
+            </button>
+          </div>
+
+          <!-- Блок 2: Анонимная стена намёков и приветов -->
+          <div class="lg:col-span-7 flex flex-col gap-4">
+            <div class="bg-white rounded-3xl p-5 sm:p-6 border border-stone-200 shadow-card">
+              <div class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-berry mb-1.5">
+                <i class="fa-solid fa-user-secret"></i>
+                <span>100% анонимно • Видно всем в «Психологинях»</span>
+              </div>
+              <h3 class="font-serif text-2xl sm:text-3xl font-bold text-ink leading-tight mb-1.5">
+                Стена тайных намёков и приветов
+              </h3>
+              <p class="text-xs sm:text-sm text-stone-500 mb-4">
+                Заинтригуй подругу намёком о её подарке или напиши тёплую поддержку перед сессией — имя отправителя скрыто!
+              </p>
+
+              <form id="anon-note-form" class="flex flex-col gap-3">
+                <div class="flex flex-wrap gap-2">
+                  ${tagButtonsHtml}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <select id="note-target"
+                    class="w-full px-3.5 py-2.5 rounded-2xl bg-cream border border-stone-200 text-sm text-ink font-medium focus:outline-none focus:border-pine">
+                    ${targetOptionsHtml}
+                  </select>
+                  <div class="flex items-center px-3.5 py-2.5 rounded-2xl bg-parchment/70 border border-stone-200/80 text-xs text-stone-500">
+                    <i class="fa-solid fa-mask mr-2 text-pine"></i>
+                    Подпись выберется тайно и случайно
+                  </div>
+                </div>
+
+                <textarea id="note-text" rows="2" required maxlength="240"
+                  placeholder="Напиши загадочный намёк или новогоднее пожелание..."
+                  class="w-full px-4 py-3 rounded-2xl bg-cream border border-stone-200 focus:outline-none focus:border-pine text-sm resize-none"></textarea>
+
+                <button type="submit"
+                  class="w-full sm:w-auto sm:self-end px-5 py-3 rounded-2xl bg-berry hover:opacity-90 text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
+                  <i class="fa-regular fa-paper-plane text-xs"></i>
+                  <span>Отправить анонимно</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Лента анонимных карточек -->
+            <div class="flex flex-col gap-3">
+              ${notesHtml}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const form = document.getElementById('anon-note-form');
+      if (form) form.addEventListener('submit', handleAddNote);
+    }
+
+    /**
+     * ============================================================================
+     * 6. ДЕЙСТВИЯ ПОЛЬЗОВАТЕЛЯ (С СОХРАНЕНИЕМ В ОБЛАЧНУЮ БАЗУ)
+     * ============================================================================
+     */
+
+    function switchTab(tabName) {
+      appState.activeTab = tabName;
+      if (tabName !== 'friends') {
+        appState.selectedFriendId = null;
+      }
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openFriendProfile(friendId) {
+      appState.selectedFriendId = friendId;
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeFriendProfile() {
+      appState.selectedFriendId = null;
+      renderApp();
+    }
+
+    // Тайное бронирование категории
+    async function handleBookWish(wishId) {
+      const targetWish = appState.wishes.find(w => w.id === wishId);
+      if (!targetWish || targetWish.bookedBy) return;
+
+      const existingBooking = getMyBookingForFriend(targetWish.userId);
+      const friend = appState.users.find(u => u.id === targetWish.userId);
+
+      if (existingBooking) {
+        openModal('Поменять тайную бронь?', `
+          <p class="text-sm text-stone-600 leading-relaxed mb-4">
+            По правилам игры у каждой подруги можно забронировать <strong>1 категорию или подарок</strong>.
+            Сейчас у <strong>${escapeHtml(friend.name)}</strong> ты выбрала:
+          </p>
+          <div class="p-3.5 rounded-2xl bg-parchment border border-stone-200 text-sm font-semibold text-ink mb-4">
+            ${escapeHtml(existingBooking.title)}
+          </div>
+          <p class="text-sm text-stone-600 mb-5">
+            Освободить этот вариант и тайно перебронировать на <strong>«${escapeHtml(targetWish.title)}»</strong>?
+          </p>
+          <div class="flex gap-3">
+            <button onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-parchment text-stone-700 font-semibold text-sm hover:bg-stone-200 transition">
+              Оставить как есть
+            </button>
+            <button onclick="confirmRebook('${existingBooking.id}', '${targetWish.id}')" class="flex-1 py-3 rounded-2xl bg-pine text-cream font-semibold text-sm hover:bg-pine-light transition">
+              Да, поменять!
+            </button>
+          </div>
+        `);
+        return;
+      }
+
+      try {
+        targetWish.bookedBy = appState.currentUserId;
+        targetWish.purchased = false;
+        if (cloudEnabled && authUser) {
+          await updateDoc(getPublicDoc('santa_wishes', targetWish.id), {
+            bookedBy: appState.currentUserId,
+            purchased: false
+          });
+        }
+        triggerConfettiBurst();
+        playFestiveChime('book');
+        showToast(`Тайно забронировано для ${friend.name}! Сохранено 🤫`, 'success');
+        renderApp();
+      } catch (err) {
+        console.error('Ошибка бронирования:', err);
+        showToast('Не удалось сохранить бронь, попробуй ещё раз', 'warning');
+      }
+    }
+
+    async function confirmRebook(oldWishId, newWishId) {
+      const oldWish = appState.wishes.find(w => w.id === oldWishId);
+      const newWish = appState.wishes.find(w => w.id === newWishId);
+      try {
+        if (oldWish) {
+          oldWish.bookedBy = null;
+          oldWish.purchased = false;
+        }
+        if (newWish) {
+          newWish.bookedBy = appState.currentUserId;
+          newWish.purchased = false;
+        }
+        if (cloudEnabled && authUser) {
+          const ops = [];
+          if (oldWish) ops.push(updateDoc(getPublicDoc('santa_wishes', oldWish.id), { bookedBy: null, purchased: false }));
+          if (newWish) ops.push(updateDoc(getPublicDoc('santa_wishes', newWish.id), { bookedBy: appState.currentUserId, purchased: false }));
+          await Promise.all(ops);
+        }
+        closeModal();
+        triggerConfettiBurst();
+        playFestiveChime('book');
+        showToast('Тайная бронь обновлена и сохранена! ✨', 'success');
+        renderApp();
+      } catch (err) {
+        console.error('Ошибка перебронирования:', err);
+        showToast('Не удалось обновить бронь', 'warning');
+      }
+    }
+
+    async function cancelBooking(wishId) {
+      const wish = appState.wishes.find(w => w.id === wishId);
+      if (!wish || wish.bookedBy !== appState.currentUserId) return;
+      try {
+        wish.bookedBy = null;
+        wish.purchased = false;
+        if (cloudEnabled && authUser) {
+          await updateDoc(getPublicDoc('santa_wishes', wish.id), {
+            bookedBy: null,
+            purchased: false
+          });
+        }
+        playFestiveChime('cancel');
+        showToast('Бронь снята — теперь эту категорию сможет выбрать другая подруга', 'info');
+        renderApp();
+      } catch (err) {
+        console.error('Ошибка снятия брони:', err);
+        showToast('Не удалось снять бронь', 'warning');
+      }
+    }
+
+    async function togglePurchased(wishId) {
+      const wish = appState.wishes.find(w => w.id === wishId);
+      if (!wish || wish.bookedBy !== appState.currentUserId) return;
+      try {
+        const nextState = !wish.purchased;
+        wish.purchased = nextState;
+        if (cloudEnabled && authUser) {
+          await updateDoc(getPublicDoc('santa_wishes', wish.id), { purchased: nextState });
+        }
+        if (nextState) {
+          triggerConfettiBurst();
+          playFestiveChime('book');
+          showToast('Отмечено как купленное! 🎀', 'success');
+        }
+        renderApp();
+      } catch (err) {
+        console.error('Ошибка обновления статуса покупки:', err);
+        showToast('Не удалось сохранить отметку', 'warning');
+      }
+    }
+
+    async function toggleOwnPrivacy(hideStatus) {
+      const me = getCurrentUser();
+      if (!me) return;
+      try {
+        me.hideBookingOnOwn = hideStatus;
+        if (cloudEnabled && authUser) {
+          await updateDoc(getPublicDoc('santa_users', me.id), { hideBookingOnOwn: hideStatus });
+        }
+        showToast(hideStatus ? 'Включена полная интрига: значки брони скрыты' : 'Теперь видно, какие категории уже заняты (без имён)', 'info');
+        renderApp();
+      } catch (err) {
+        console.error('Ошибка сохранения приватности:', err);
+        showToast('Не удалось обновить настройку', 'warning');
+      }
+    }
+
+    // Вытянуть случайное психологическое предсказание (без повтора подряд)
+    function drawFortune() {
+      const pool = PSYCH_FORTUNES.filter(f => !appState.currentFortune || f.title !== appState.currentFortune.title);
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      appState.currentFortune = picked;
+      triggerConfettiBurst();
+      playFestiveChime('book');
+      renderApp();
+    }
+
+    // Выбор тега для анонимной записки
+    function selectNoteTag(tagId) {
+      appState.selectedNoteTag = tagId;
+      renderApp();
+    }
+
+    // Отправка анонимного намёка / пожелания на общую стену
+    async function handleAddNote(e) {
+      e.preventDefault();
+      const textEl = document.getElementById('note-text');
+      const targetEl = document.getElementById('note-target');
+      const text = textEl ? textEl.value.trim() : '';
+      if (!text) return;
+
+      const newId = 'n_' + Date.now();
+      const signature = ANON_SIGNATURES[Math.floor(Math.random() * ANON_SIGNATURES.length)];
+      const newNote = {
+        id: newId,
+        tag: appState.selectedNoteTag || 'hint',
+        targetName: targetEl ? targetEl.value : 'Все девочки',
+        text,
+        signature,
+        likes: 0,
+        createdAt: Date.now()
+      };
+
+      try {
+        appState.notes.unshift(newNote);
+        if (cloudEnabled && authUser) {
+          await setDoc(getPublicDoc('santa_notes', newId), newNote);
+        }
+        triggerConfettiBurst();
+        playFestiveChime('book');
+        showToast('Анонимное послание появилось на стене! 🤫', 'success');
+        renderApp();
+      } catch (err) {
+        console.error('Ошибка отправки послания:', err);
+        showToast('Не удалось отправить послание', 'warning');
+      }
+    }
+
+    // Лайк на анонимную записку
+    async function likeNote(noteId) {
+      const note = appState.notes.find(n => n.id === noteId);
+      if (!note) return;
+      try {
+        const nextLikes = (Number(note.likes) || 0) + 1;
+        note.likes = nextLikes;
+        if (cloudEnabled && authUser) {
+          await updateDoc(getPublicDoc('santa_notes', noteId), { likes: nextLikes });
+        }
+        playFestiveChime('cancel');
+        renderApp();
+      } catch (err) {
+        console.error('Ошибка лайка:', err);
+      }
+    }
+
+    /**
+     * ---------- МОДАЛЬНОЕ ОКНО: ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ПОЖЕЛАНИЯ ----------
+     */
+    function openWishFormModal(editWishId = null) {
+      const existing = editWishId ? appState.wishes.find(w => w.id === editWishId) : null;
+      const initialType = existing ? existing.type : 'category';
+      const initialCat = existing ? existing.category : 'Канцелярия';
+      const initialPrice = existing ? existing.price : 800;
+
+      const catButtonsHtml = CATEGORIES.map(c => `
+        <button type="button" data-cat="${c.id}" onclick="selectFormCategory('${c.id}')"
+          class="cat-chip px-3 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${
+            c.id === initialCat ? 'bg-pine text-cream border-pine' : 'bg-white text-stone-700 border-stone-200 hover:border-pine/50'
+          }">
+          <span>${c.emoji}</span>
+          <span>${c.id}</span>
+        </button>
+      `).join('');
+
+      openModal(existing ? 'Редактировать пожелание' : 'Новое пожелание до 1000 ₽', `
+        <form id="wish-form" class="flex flex-col gap-4">
+          <input type="hidden" id="wf-id" value="${existing ? existing.id : ''}">
+          <input type="hidden" id="wf-category" value="${escapeHtml(initialCat)}">
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex bg-parchment p-1 rounded-2xl border border-stone-200">
+              <button type="button" id="wf-type-cat" onclick="setWishType('category')"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${initialType === 'category' ? 'bg-white text-pine shadow-xs' : 'text-stone-500'}">
+                Категория-вайб
+              </button>
+              <button type="button" id="wf-type-spec" onclick="setWishType('specific')"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${initialType === 'specific' ? 'bg-white text-pine shadow-xs' : 'text-stone-500'}">
+                Конкретный подарок
+              </button>
+            </div>
+            <input type="hidden" id="wf-type" value="${initialType}">
+
+            ${!existing ? `
+              <button type="button" onclick="fillRandomIdea()"
+                class="px-3 py-1.5 rounded-xl bg-gold-soft hover:bg-amber-100 text-amber-900 text-xs font-semibold transition flex items-center gap-1.5">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Подкинуть идею
+              </button>
+            ` : ''}
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Выбери категорию</label>
+            <div class="flex flex-wrap gap-2">${catButtonsHtml}</div>
+          </div>
+
+          <div>
+            <label for="wf-title" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">
+              Название пожелания *
+            </label>
+            <input id="wf-title" type="text" required maxlength="80"
+              value="${escapeHtml(existing ? existing.title : '')}"
+              placeholder="Например: Вайбовая керамическая кружка"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 focus:outline-none focus:border-pine text-sm">
+          </div>
+
+          <div>
+            <label for="wf-note" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">
+              Пожелания по стилю, цвету или деталям
+            </label>
+            <textarea id="wf-note" rows="3" maxlength="240"
+              placeholder="Например: пастельные цвета, побольше объём, без блёсток..."
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 focus:outline-none focus:border-pine text-sm resize-none">${escapeHtml(existing ? existing.note : '')}</textarea>
+          </div>
+
+          <div class="bg-white rounded-2xl p-4 border border-stone-200">
+            <div class="flex items-center justify-between mb-2">
+              <label for="wf-price" class="text-xs font-semibold text-stone-500 uppercase tracking-wider">Ориентировочная цена</label>
+              <span id="wf-price-label" class="text-sm font-bold text-pine">до ${initialPrice} ₽</span>
+            </div>
+            <input id="wf-price" type="range" min="150" max="${BUDGET_LIMIT}" step="50" value="${initialPrice}"
+              oninput="document.getElementById('wf-price-label').textContent = 'до ' + this.value + ' ₽'"
+              class="w-full cursor-pointer">
+            <div class="flex justify-between text-[11px] text-stone-400 mt-1">
+              <span>150 ₽</span>
+              <span>Максимум договорились: 1 000 ₽</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="wf-link" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">
+              Ссылка на пример (необязательно)
+            </label>
+            <input id="wf-link" type="url"
+              value="${escapeHtml(existing ? existing.link : '')}"
+              placeholder="https://..."
+              class="w-full px-4 py-2.5 rounded-2xl bg-white border border-stone-200 focus:outline-none focus:border-pine text-sm">
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-pine hover:bg-pine-light text-cream font-semibold text-sm shadow-sm transition mt-1">
+            ${existing ? 'Сохранить изменения' : 'Добавить в мой вишлист ✨'}
+          </button>
+        </form>
+      `);
+
+      document.getElementById('wish-form').addEventListener('submit', saveWishFromForm);
+    }
+
+    function setWishType(type) {
+      document.getElementById('wf-type').value = type;
+      const catBtn = document.getElementById('wf-type-cat');
+      const specBtn = document.getElementById('wf-type-spec');
+      catBtn.className = `px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${type === 'category' ? 'bg-white text-pine shadow-xs' : 'text-stone-500'}`;
+      specBtn.className = `px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${type === 'specific' ? 'bg-white text-pine shadow-xs' : 'text-stone-500'}`;
+      if (type === 'specific') {
+        selectFormCategory('Конкретный подарок');
+      }
+    }
+
+    function selectFormCategory(catId) {
+      document.getElementById('wf-category').value = catId;
+      document.querySelectorAll('.cat-chip').forEach(btn => {
+        const active = btn.dataset.cat === catId;
+        btn.className = `cat-chip px-3 py-2 rounded-xl text-xs font-semibold border transition flex items-center gap-1.5 ${
+          active ? 'bg-pine text-cream border-pine' : 'bg-white text-stone-700 border-stone-200 hover:border-pine/50'
+        }`;
+      });
+    }
+
+    function fillRandomIdea() {
+      const idea = GIFT_IDEAS[Math.floor(Math.random() * GIFT_IDEAS.length)];
+      setWishType(idea.type);
+      selectFormCategory(idea.category);
+      document.getElementById('wf-title').value = idea.title;
+      document.getElementById('wf-note').value = idea.note;
+      document.getElementById('wf-price').value = idea.price;
+      document.getElementById('wf-price-label').textContent = `до ${idea.price} ₽`;
+      playFestiveChime('cancel');
+    }
+
+    async function saveWishFromForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('wf-id').value;
+      const type = document.getElementById('wf-type').value;
+      const category = document.getElementById('wf-category').value;
+      const title = document.getElementById('wf-title').value.trim();
+      const note = document.getElementById('wf-note').value.trim();
+      const price = Math.min(BUDGET_LIMIT, Math.max(50, Number(document.getElementById('wf-price').value) || 500));
+      const link = document.getElementById('wf-link').value.trim();
+
+      if (!title) return;
+
+      try {
+        if (id) {
+          const existing = appState.wishes.find(w => w.id === id);
+          if (existing) {
+            Object.assign(existing, { type, category, title, note, price, link });
+          }
+          if (cloudEnabled && authUser) {
+            await updateDoc(getPublicDoc('santa_wishes', id), { type, category, title, note, price, link });
+          }
+          showToast('Пожелание обновлено и сохранено!', 'success');
+        } else {
+          const newId = 'w_' + Date.now();
+          const newWish = {
+            id: newId,
+            userId: appState.currentUserId,
+            type, category, title, note, price, link,
+            bookedBy: null,
+            purchased: false,
+            createdAt: Date.now()
+          };
+          appState.wishes.unshift(newWish);
+          if (cloudEnabled && authUser) {
+            await setDoc(getPublicDoc('santa_wishes', newId), newWish);
+          }
+          showToast('Новое пожелание сохранено в твоём вишлисте! ✨', 'success');
+        }
+
+        closeModal();
+        renderApp();
+      } catch (err) {
+        console.error('Ошибка сохранения пожелания:', err);
+        showToast('Не удалось сохранить пожелание', 'warning');
+      }
+    }
+
+    function confirmDeleteWish(wishId) {
+      const wish = appState.wishes.find(w => w.id === wishId);
+      if (!wish) return;
+
+      openModal('Удалить пожелание?', `
+        <p class="text-sm text-stone-600 leading-relaxed mb-4">
+          Ты уверена, что хочешь удалить <strong>«${escapeHtml(wish.title)}»</strong> из своего списка?
+        </p>
+        ${wish.bookedBy ? `
+          <div class="p-3.5 rounded-2xl bg-gold-soft border border-amber-200 text-xs text-amber-900 mb-5">
+            ⚠️ Внимание: кто-то из девочек уже тайно забронировал этот пункт! Если удалишь его, её бронь автоматически слетит.
+          </div>
+        ` : ''}
+        <div class="flex gap-3">
+          <button onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-parchment text-stone-700 font-semibold text-sm hover:bg-stone-200 transition">
+            Отмена
+          </button>
+          <button onclick="deleteWish('${wish.id}')" class="flex-1 py-3 rounded-2xl bg-berry text-white font-semibold text-sm hover:opacity-90 transition">
+            Удалить
+          </button>
+        </div>
+      `);
+    }
+
+    async function deleteWish(wishId) {
+      try {
+        appState.wishes = appState.wishes.filter(w => w.id !== wishId);
+        if (cloudEnabled && authUser) {
+          await deleteDoc(getPublicDoc('santa_wishes', wishId));
+        }
+        closeModal();
+        showToast('Пожелание удалено', 'info');
+        renderApp();
+      } catch (err) {
+        console.error('Ошибка удаления:', err);
+        showToast('Не удалось удалить пожелание', 'warning');
+      }
+    }
+
+    /**
+     * ---------- МОДАЛЬНЫЕ ОКНА: ПЕРЕКЛЮЧЕНИЕ, СОЗДАНИЕ И РЕДАКТИРОВАНИЕ ПРОФИЛЯ ----------
+     */
+    function openUserSwitcherModal() {
+      const listHtml = appState.users.map(u => {
+        const isCurrent = u.id === appState.currentUserId;
+        const count = appState.wishes.filter(w => w.userId === u.id).length;
+        return `
+          <button onclick="switchCurrentUser('${u.id}')"
+            class="w-full flex items-center justify-between p-3.5 rounded-2xl border transition text-left ${
+              isCurrent ? 'bg-pine text-cream border-pine' : 'bg-white border-stone-200 hover:border-pine/50 text-ink'
+            }">
+            <div class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-xl ${isCurrent ? 'bg-white/15' : 'bg-parchment'} flex items-center justify-center text-xl">
+                ${u.avatar}
+              </span>
+              <div>
+                <span class="font-semibold block text-sm">${escapeHtml(u.name)}</span>
+                <span class="text-xs ${isCurrent ? 'text-cream/75' : 'text-stone-400'}">${count} пожеланий в списке</span>
+              </div>
+            </div>
+            ${isCurrent
+              ? '<span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/15">Активен</span>'
+              : '<span class="text-xs font-semibold text-pine">Войти →</span>'
+            }
+          </button>
+        `;
+      }).join('');
+
+      const sessionInfo = authUser?.uid
+        ? `<div class="mt-4 pt-3 border-t border-stone-200/80 text-[11px] text-stone-400 break-all">
+             <span class="font-semibold text-stone-500">ID устройства:</span> ${escapeHtml(authUser.uid)}
+           </div>`
+        : '';
+
+      openModal('Участницы чата «Психологини»', `
+        <p class="text-xs sm:text-sm text-stone-500 mb-4 leading-relaxed">
+          Выбери свой профиль. Твой выбор и все внесённые изменения сохраняются автоматически!
+        </p>
+        <div class="flex flex-col gap-2.5 mb-5">${listHtml}</div>
+        <button onclick="openAddUserModal()" class="w-full py-3 rounded-2xl bg-parchment hover:bg-stone-200 text-pine font-semibold text-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-plus text-xs"></i> Добавить ещё участницу
+        </button>
+        ${sessionInfo}
+      `);
+    }
+
+    async function switchCurrentUser(userId) {
+      appState.currentUserId = userId;
+      appState.selectedFriendId = null;
+      const user = getCurrentUser();
+      await saveSelectedProfilePreference(userId);
+      closeModal();
+      showToast(`Ты вошла как ${user.name} ${user.avatar}`, 'info');
+      renderApp();
+    }
+
+    function openAddUserModal() {
+      const avatarsHtml = AVATAR_OPTIONS.map((em, idx) => `
+        <button type="button" data-avatar="${em}" onclick="selectAvatar('${em}')"
+          class="avatar-chip w-10 h-10 rounded-xl text-xl flex items-center justify-center border transition ${
+            idx === 0 ? 'bg-pine-soft border-pine ring-2 ring-pine/30' : 'bg-white border-stone-200 hover:bg-parchment'
+          }">${em}</button>
+      `).join('');
+
+      openModal('Новый профиль участницы', `
+        <form id="add-user-form" class="flex flex-col gap-4">
+          <input type="hidden" id="au-avatar" value="${AVATAR_OPTIONS[0]}">
+          <div>
+            <label class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Выбери аватарку</label>
+            <div class="flex flex-wrap gap-2">${avatarsHtml}</div>
+          </div>
+          <div>
+            <label for="au-name" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">Имя *</label>
+            <input id="au-name" type="text" required maxlength="30" placeholder="Например: Соня"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 focus:outline-none focus:border-pine text-sm">
+          </div>
+          <div>
+            <label for="au-bio" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">Твой вайб и любимые цвета</label>
+            <input id="au-bio" type="text" maxlength="140" placeholder="Например: Люблю минимализм, кофе и пастельные тона"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 focus:outline-none focus:border-pine text-sm">
+          </div>
+          <div>
+            <label for="au-anti" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">Анти-вишлист (что не дарить)</label>
+            <input id="au-anti" type="text" maxlength="140" placeholder="Аллергии, нелюбимые запахи или вещи..."
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 focus:outline-none focus:border-pine text-sm">
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-pine hover:bg-pine-light text-cream font-semibold text-sm transition">
+            Создать профиль и войти ✨
+          </button>
+        </form>
+      `);
+
+      document.getElementById('add-user-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('au-name').value.trim();
+        if (!name) return;
+
+        const newId = 'u_' + Date.now();
+        const newUser = {
+          id: newId,
+          order: appState.users.length + 1,
+          name,
+          avatar: document.getElementById('au-avatar').value,
+          bio: document.getElementById('au-bio').value.trim(),
+          antiWish: document.getElementById('au-anti').value.trim(),
+          hideBookingOnOwn: false,
+        };
+
+        try {
+          appState.users.push(newUser);
+          appState.currentUserId = newId;
+          appState.activeTab = 'my-wishlist';
+          appState.selectedFriendId = null;
+
+          if (cloudEnabled && authUser) {
+            await setDoc(getPublicDoc('santa_users', newId), newUser);
+            await saveSelectedProfilePreference(newId);
+          }
+
+          closeModal();
+          showToast(`Профиль «${name}» создан и сохранён! 🎁`, 'success');
+          renderApp();
+        } catch (err) {
+          console.error('Ошибка создания профиля:', err);
+          showToast('Не удалось сохранить новый профиль', 'warning');
+        }
+      });
+    }
+
+    function openEditProfileModal() {
+      const me = getCurrentUser();
+      const avatarsHtml = AVATAR_OPTIONS.map(em => `
+        <button type="button" data-avatar="${em}" onclick="selectAvatar('${em}')"
+          class="avatar-chip w-10 h-10 rounded-xl text-xl flex items-center justify-center border transition ${
+            em === me.avatar ? 'bg-pine-soft border-pine ring-2 ring-pine/30' : 'bg-white border-stone-200 hover:bg-parchment'
+          }">${em}</button>
+      `).join('');
+
+      openModal('Настройки профиля', `
+        <form id="edit-profile-form" class="flex flex-col gap-4">
+          <input type="hidden" id="au-avatar" value="${me.avatar}">
+          <div>
+            <label class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Аватарка</label>
+            <div class="flex flex-wrap gap-2">${avatarsHtml}</div>
+          </div>
+          <div>
+            <label for="ep-name" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">Имя *</label>
+            <input id="ep-name" type="text" required maxlength="30" value="${escapeHtml(me.name)}"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 focus:outline-none focus:border-pine text-sm">
+          </div>
+          <div>
+            <label for="ep-bio" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">О себе / любимый стиль</label>
+            <input id="ep-bio" type="text" maxlength="140" value="${escapeHtml(me.bio)}"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 focus:outline-none focus:border-pine text-sm">
+          </div>
+          <div>
+            <label for="ep-anti" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">Анти-вишлист (не дарить)</label>
+            <input id="ep-anti" type="text" maxlength="140" value="${escapeHtml(me.antiWish)}"
+              class="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 focus:outline-none focus:border-pine text-sm">
+          </div>
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-pine hover:bg-pine-light text-cream font-semibold text-sm transition">
+            Сохранить профиль
+          </button>
+        </form>
+      `);
+
+      document.getElementById('edit-profile-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const updates = {
+          avatar: document.getElementById('au-avatar').value,
+          name: document.getElementById('ep-name').value.trim() || me.name,
+          bio: document.getElementById('ep-bio').value.trim(),
+          antiWish: document.getElementById('ep-anti').value.trim(),
+        };
+        try {
+          Object.assign(me, updates);
+          if (cloudEnabled && authUser) {
+            await updateDoc(getPublicDoc('santa_users', me.id), updates);
+          }
+          closeModal();
+          showToast('Профиль обновлён и сохранён!', 'success');
+          renderApp();
+        } catch (err) {
+          console.error('Ошибка обновления профиля:', err);
+          showToast('Не удалось сохранить профиль', 'warning');
+        }
+      });
+    }
+
+    function selectAvatar(emoji) {
+      const hidden = document.getElementById('au-avatar');
+      if (hidden) hidden.value = emoji;
+      document.querySelectorAll('.avatar-chip').forEach(btn => {
+        const active = btn.dataset.avatar === emoji;
+        btn.className = `avatar-chip w-10 h-10 rounded-xl text-xl flex items-center justify-center border transition ${
+          active ? 'bg-pine-soft border-pine ring-2 ring-pine/30' : 'bg-white border-stone-200 hover:bg-parchment'
+        }`;
+      });
+    }
+
+    function openHowItWorksModal() {
+      openModal('Тайный Санта чата «Психологини» 🤫', `
+        <div class="flex flex-col gap-3.5 text-sm text-stone-600 leading-relaxed">
+          <div class="p-4 rounded-2xl bg-white border border-stone-200">
+            <p class="font-semibold text-pine mb-1">1. Все данные сохраняются автоматически</p>
+            <p>Если ты закроешь страницу и вернёшься позже — твои пожелания, настройки профиля и все тайные брони останутся на месте и не слетят.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-stone-200">
+            <p class="font-semibold text-pine mb-1">2. Правило «1 категория на подругу» (до 1 000 ₽)</p>
+            <p>Для Вари, Киры, Насти, Даши и Алисы: каждая бронирует по одной категории у остальных четырёх девочек, чтобы подарки не повторялись.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-white border border-stone-200">
+            <p class="font-semibold text-berry mb-1">3. Полная анонимность</p>
+            <p>Владелица вишлиста никогда не видит, кто именно занял её подарок — только аккуратный значок «Кто-то забронировал 🤫» (или вообще ничего, если включить скрытый режим).</p>
+          </div>
+          <button onclick="closeModal()" class="w-full py-3 rounded-2xl bg-pine text-cream font-semibold text-sm mt-1">
+            Супер, понятно! ✨
+          </button>
+        </div>
+      `);
+    }
+
+    /**
+     * ============================================================================
+     * 7. ЭКСПОРТ ОБРАБОТЧИКОВ В WINDOW И ЗАПУСК ПРИЛОЖЕНИЯ
+     * ============================================================================
+     */
+    Object.assign(window, {
+      switchTab,
+      openFriendProfile,
+      closeFriendProfile,
+      handleBookWish,
+      confirmRebook,
+      cancelBooking,
+      togglePurchased,
+      toggleOwnPrivacy,
+      openWishFormModal,
+      setWishType,
+      selectFormCategory,
+      fillRandomIdea,
+      confirmDeleteWish,
+      deleteWish,
+      openUserSwitcherModal,
+      switchCurrentUser,
+      openAddUserModal,
+      openEditProfileModal,
+      selectAvatar,
+      openHowItWorksModal,
+      closeModal,
+      drawFortune,
+      selectNoteTag,
+      likeNote
+    });
+
+    function bindGlobalEvents() {
+      document.querySelectorAll('.nav-tab-btn, .mobile-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      document.getElementById('open-switcher-btn').addEventListener('click', openUserSwitcherModal);
+      document.getElementById('how-it-works-btn').addEventListener('click', openHowItWorksModal);
+
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-backdrop') closeModal();
+      });
+
+      document.getElementById('toggle-snow-btn').addEventListener('click', (e) => {
+        appState.snowEnabled = !appState.snowEnabled;
+        const btn = e.currentTarget;
+        btn.classList.toggle('text-pine', appState.snowEnabled);
+        btn.classList.toggle('text-stone-400', !appState.snowEnabled);
+        showToast(appState.snowEnabled ? 'Снегопад включён ❄️' : 'Снегопад выключен', 'info');
+      });
+
+      document.getElementById('toggle-sound-btn').addEventListener('click', (e) => {
+        appState.soundEnabled = !appState.soundEnabled;
+        const btn = e.currentTarget;
+        btn.innerHTML = appState.soundEnabled
+          ? '<i class="fa-solid fa-volume-high"></i>'
+          : '<i class="fa-solid fa-volume-xmark"></i>';
+        btn.classList.toggle('text-pine', appState.soundEnabled);
+        btn.classList.toggle('text-stone-400', !appState.soundEnabled);
+        if (appState.soundEnabled) playFestiveChime('book');
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+    }
+
+    // Обязательный запуск анимации и загрузки данных после window.onload
+    window.onload = function () {
+      bindGlobalEvents();
+      startCountdownTimer();
+      resizeCanvas();
+      animateEffects();
+      initCloudStorage();
+    };
+  </script>
+</body>
+</html>
